@@ -10,7 +10,7 @@ on:
 
 jobs:
   web-and-config-tests:
-    name: Web Engine, Settings Sync & XML Validation
+    name: Settings Sync & XML Validation
     runs-on: ubuntu-24.04
 
     steps:
@@ -22,33 +22,26 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Syntax-check web JavaScript files
-        run: |
-          for f in web/js/*.js; do
-            echo "Checking $f"
-            node --check "$f"
-          done
-
-      - name: Run GPX engine & settings sync tests
+      - name: Run settings sync tests
         run: node --test tests/*.test.mjs
 
       - name: Validate Garmin XML resources
         run: |
           python3 -c '
           import glob, xml.etree.ElementTree as ET
-          files = ["manifest.xml"] + sorted(glob.glob("resources/**/*.xml", recursive=True))
+          files = ["manifest.xml"] + sorted(glob.glob("resources*/**/*.xml", recursive=True))
           for f in files:
               ET.parse(f)
               print(f"OK: {f}")
           '
 
-  web-v2-build-and-test:
-    name: Web v2 Typecheck, Unit Tests & Production Build
+  web-build-and-test:
+    name: Web Typecheck, Unit Tests & Production Build
     runs-on: ubuntu-24.04
 
     defaults:
       run:
-        working-directory: web-v2
+        working-directory: web
 
     steps:
       - name: Checkout repository
@@ -59,7 +52,7 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: web-v2/package-lock.json
+          cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
         run: npm ci

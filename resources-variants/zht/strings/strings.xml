@@ -1,0 +1,28 @@
+<strings>
+    <string id="AppName">He-Kim-Koo (Route Field)</string>
+    <string id="RouteStringTitle">[路線] 路線字串 (Polyline)</string>
+    <string id="RouteStringPrompt">貼上由網頁轉換工具產生的編碼 Google Polyline 字串</string>
+    <string id="MapRangeTitle">[地圖] 地圖顯示範圍（公尺）</string>
+    <string id="MapRangePrompt">螢幕中心起算的可視半徑，單位為公尺（50 - 1000m，預設：175）</string>
+    <string id="MapRangeError">範圍必須介於 50 到 1000 公尺之間</string>
+    <string id="RouteDirectionTitle">[路線] 路線行進方向</string>
+    <string id="RouteDirectionPrompt">選擇正向或反向行進方向</string>
+    <string id="DirectionForward">正向（原始方向）</string>
+    <string id="DirectionReverse">反向（逆向行進）</string>
+    <string id="ShowDirectionTitle">[地圖] 顯示方向箭頭</string>
+    <string id="ShowDirectionPrompt">切換顯示 50m / 250m 方向指示箭頭</string>
+    <string id="DimCompletedPathTitle">[地圖] 淡化已走過路徑</string>
+    <string id="DimCompletedPathPrompt">淡化已通過的路段，同時讓前方路線維持亮青色</string>
+    <string id="ShowTurnCueTitle">[HUD 與提示] 前方轉彎提示 (&lt;60m)</string>
+    <string id="ShowTurnCuePrompt">接近轉彎處時顯示精簡轉彎方向提示徽章</string>
+    <string id="ShowCornerAnchorsTitle">[地圖] 轉角錨點標記</string>
+    <string id="ShowCornerAnchorsPrompt">在急轉彎路口顯示發光提示圓點</string>
+    <string id="ShowProgressTitle">[HUD 與提示] 剩餘距離與完成進度 %</string>
+    <string id="ShowProgressPrompt">在畫面底部顯示剩餘距離與完成百分比</string>
+    <string id="EnableVibrationTitle">[HUD 與提示] 觸覺震動提示</string>
+    <string id="EnableVibrationPrompt">在即將轉彎 (&lt;=20m)、偏離路線與完成路線時短暫震動</string>
+    <string id="NoRoute">NO ROUTE</string>
+    <string id="PasteSettings">PASTE IN APP SETTINGS</string>
+    <string id="WaitingGps">WAITING FOR GPS</string>
+    <string id="OffCourse">OFF COURSE</string>
+</strings>

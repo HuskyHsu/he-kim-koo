@@ -38,6 +38,10 @@ test('Garmin properties.xml, settings.xml, and strings.xml stay in sync', () => 
   const stringIds = new Set(
     [...stringsXml.matchAll(/<string\s+id="([^"]+)"/g)].map((m) => m[1])
   );
+  const zhtStringsXml = readText('resources-variants/zht/strings/strings.xml');
+  const zhtStringIds = new Set(
+    [...zhtStringsXml.matchAll(/<string\s+id="([^"]+)"/g)].map((m) => m[1])
+  );
   const referencedStrings = [...settingsXml.matchAll(/@Strings\.([A-Za-z0-9_]+)/g)].map(
     (m) => m[1]
   );
@@ -46,6 +50,10 @@ test('Garmin properties.xml, settings.xml, and strings.xml stay in sync', () => 
     assert.ok(
       stringIds.has(strId),
       `Referenced "@Strings.${strId}" in settings.xml is missing from strings.xml`
+    );
+    assert.ok(
+      zhtStringIds.has(strId),
+      `Referenced "@Strings.${strId}" in settings.xml is missing from resources-variants/zht/strings/strings.xml`
     );
   }
 });
@@ -65,27 +73,6 @@ test('RouteDataField.mc Properties.getValue keys match properties.xml', () => {
     assert.ok(
       propIds.has(key),
       `Properties.getValue("${key}") in RouteDataField.mc is not defined in properties.xml`
-    );
-  }
-});
-
-test('web/index.html simulator exposes all watch setting toggles and speed presets', () => {
-  const indexHtml = readText('web/index.html');
-  const expectedIds = [
-    'simSpeedSelect',
-    'simRangeSlider',
-    'toggleDirection',
-    'toggleDim',
-    'toggleAnchors',
-    'toggleTurnCue',
-    'toggleProgress',
-    'toggleVibration',
-    'simLayoutSelect',
-  ];
-  for (const id of expectedIds) {
-    assert.ok(
-      indexHtml.includes(`id="${id}"`),
-      `web/index.html is missing expected control id="${id}"`
     );
   }
 });
