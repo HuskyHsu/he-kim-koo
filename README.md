@@ -4,7 +4,7 @@
 
 # Hé-Kim-Koo (Firefly) — Garmin GPS Breadcrumb Art Navigation Data Field
 
-**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Just like fireflies illuminating a dark trail at night, this custom Garmin Connect IQ Data Field brings a **bioluminescent breadcrumb navigation** experience to **round AMOLED Garmin watches** (Venu, Vivoactive, Forerunner, Epix, and Fenix series; Connect IQ 3.2.0+) for the native **Run** activity profile.
+**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Just like fireflies illuminating a dark trail at night, this custom Garmin Connect IQ Data Field brings a **bioluminescent breadcrumb navigation** experience to **round AMOLED Garmin watches** (Venu, Vivoactive, Forerunner, Epix, and Fenix series; Connect IQ 3.2.0+) for **running, cycling, hiking, walking, and other outdoor GPS activities**.
 
 Designed for **100% offline, zero-network** operation, Hé-Kim-Koo lets you run GPS art and custom routes without maps or cellular connectivity. Routes are compressed into ultra-compact **Google Encoded Polyline** strings using the companion web app and pasted into Garmin Connect App Settings. On the watch, the track decodes into a flat integer microdegree array ($< 1\text{ KB}$ heap memory) and renders with smooth heading-up projection, turn cue guidance, milestone sparks, and real-time off-course alerts.
 
@@ -118,8 +118,8 @@ Press `Cmd + Shift + B` and select **"Build All (.prg & .iq)"**, **"Build .prg (
 ### Step 4: Add the Data Field & Configure Settings
 
 1. **Enable on the Watch**:
-   - Press the top-right button ➔ **Run**.
-   - Long-press the bottom-right button ➔ **Run Settings** ➔ **Data Screens**.
+   - Press the top-right button ➔ select any outdoor activity (e.g., **Run**, **Bike**, or **Hike**).
+   - Long-press the bottom-right button ➔ **[Activity] Settings** ➔ **Data Screens**.
    - Select or add a **1-Field (full-screen)** layout.
    - Assign the field to **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
 2. **Paste Route & Customize in Garmin Connect**:
@@ -151,7 +151,7 @@ Declared in `manifest.xml` (`minApiLevel="3.2.0"`):
 
 | Feature | Description |
 | :--- | :--- |
-| **Bioluminescent AMOLED Theme** | Deep black AMOLED canvas, Electric Cyan (4 px) upcoming route, Dimmed Slate-Cyan (3 px) completed path with active segment split, and a cold lime-green GPS chevron cursor with crisp white border. |
+| **Bioluminescent AMOLED Theme** | Deep black AMOLED canvas, Electric Cyan (4 px) upcoming route, Dimmed Slate-Cyan (3 px) completed path with active segment split, and a bioluminescent firefly-green GPS chevron cursor with crisp white border. |
 | **Turn Cue Guidance (TBT)** | $O(1)$ real-time turn guidance within 60 m of precomputed sharp corners ($\ge 38^\circ$): dual-stage vector badges (slate-blue approaching vs. amber imminent at $\le 20\text{ m}$) showing turn direction and remaining distance. |
 | **Directional Chevrons (50m / 250m Gauge)** | Subtle `>` chevrons every 50 m and prominent bold `>` chevrons every 250 m along visible segments. Automatically dim once passed, and can be toggled or inverted (**Forward / Reverse**). |
 | **Comet Stream & 20m Milestone Sparks** | 24-point comet wake (5 m step) paired with **20-meter ground-locked milestone sparks** (10 dots covering 200 m) that remain anchored in world coordinates and fade in place as a live distance gauge. |

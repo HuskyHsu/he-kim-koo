@@ -210,7 +210,7 @@ Designed specifically for AMOLED displays to achieve maximum legibility, zero ba
 | Active Blueprint   Electric Cyan (0x00E5FF, 4px pen)                              |
 | Corner Anchors     Concentric circles (6px outer dimmed, 3px cyan, 1px white core)|
 | Direction Chevrons Minor 50m (width 10px, 2px pen) / Major 250m (width 20px, 4px)|
-| Firefly Trail      Bioluminescent Lime Green (0xA3E635, 3px pen, 24 pts @ 5m step)|
+| Firefly Trail      Bioluminescent Firefly Green (0xA3E635, 3px pen, 24 pts @ 5m step)|
 | Milestone Sparks   10 ground-locked dots @ 20m interval with 3-tier fading radius |
 | Runner Cursor      Lime navigation chevron + 2px white border + white guidance dot|
 | Status Badges      Off-Course (Red) / Turn Cue (Slate/Amber) / No Route (Capsule) |

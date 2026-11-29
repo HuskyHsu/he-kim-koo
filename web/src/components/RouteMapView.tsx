@@ -417,7 +417,18 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
 
     mapRef.current = map;
 
+    const collapseAttributionOnMobile = () => {
+      if (container.clientWidth > 640) return;
+      const attrib = container.querySelector('.maplibregl-ctrl-attrib');
+      if (attrib) {
+        attrib.classList.remove('maplibregl-compact-show');
+        attrib.removeAttribute('open');
+      }
+    };
+    collapseAttributionOnMobile();
+
     map.on('load', () => {
+      collapseAttributionOnMobile();
       setMapReady(true);
     });
 
