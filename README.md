@@ -70,11 +70,11 @@ flowchart LR
 
 - **Web Route Workstation (`web/`)**: 3-tab source switcher (**Presets** with original `.gpx` download, **Upload GPX** with corner-preserving RDP simplification, and **Polyline** direct preview) plus **Free Walk** mode, MapLibre GL map view (OSM / Voyager / Dark Matter + `Compare Raw`), and a 1:1 interactive watch simulator.
 - **Bioluminescent AMOLED Theme**: Deep black AMOLED canvas, Electric Cyan upcoming route, dimmed Slate-Cyan completed segments, and a firefly-green GPS chevron cursor with a crisp white border.
-- **Turn Cue Guidance & Haptics**: $O(1)$ real-time turn guidance within 60 m of precomputed sharp corners ($\ge 38^\circ$), with dual-stage badges and brief haptic vibration for imminent turns ($\le 20\text{ m}$), off-course alerts, and completion.
+- **Turn Cue Guidance & Haptics**: `O(1)` real-time turn guidance within 60 m of precomputed sharp corners (≥ 38°), with dual-stage badges and brief haptic vibration for imminent turns (≤ 20 m), off-course alerts, and completion.
 - **Directional Chevrons & Milestone Sparks**: 50 m / 250 m directional chevrons along visible segments (supporting Forward / Reverse) paired with a 24-point comet wake and 20 m ground-locked milestone sparks.
-- **Multi-Sensor Heading & Adaptive Smoothing**: Fuses GPS Doppler track, a 4-sample displacement window, and stationary deadband with compass sanity checks ($\alpha = 0.12\text{–}0.45$).
+- **Multi-Sensor Heading & Adaptive Smoothing**: Fuses GPS Doppler track, a 4-sample displacement window, and stationary deadband with compass sanity checks (α = 0.12–0.45).
 - **Preview & Free Walk Modes**: Automatically stays in **Full-Route Preview** (auto-scaled route thumbnail, scale bar, and radial start-guidance arrow, with off-course alerts suppressed) while your nearest distance to the track is `> 250 m` or waiting for GPS, and switches seamlessly to heading-up **Live Navigation** once within `250 m`; supports `NO ROUTE` free-exploration breadcrumb tracking.
-- **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays ($10^{-5}\text{ deg}$) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
+- **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays (10⁻⁵ deg) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
 - **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch HUD.
 
 ## Getting Started
