@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="he-kim-koo.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
+<img src="he-kim-koo-animated.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
 
 # Hé-Kim-Koo
 
@@ -52,9 +52,15 @@ flowchart LR
 
 <div align="center">
 
-| Live Navigation & Turn Cues | Full-Route Preview & Scale Bar | Free Walk & Off-Course Alerts |
-| :---: | :---: | :---: |
-| <img src="store-assets/screenshot-1-navigation.jpg" width="260" alt="Live Navigation" /> | <img src="store-assets/screenshot-2-preview.jpg" width="260" alt="Full-Route Preview" /> | <img src="store-assets/screenshot-3-modes.jpg" width="260" alt="Free Walk and Off-Course Modes" /> |
+| Live Navigation & Turn Cues | Full-Route Preview & Scale Bar |
+| :---: | :---: |
+| <img src="store-assets/screenshot-1-navigation.jpg" width="400" alt="Live Navigation" /> | <img src="store-assets/screenshot-2-preview.jpg" width="400" alt="Full-Route Preview" /> |
+
+<br />
+
+| Auto-Switch: Route Preview ➔ Live Navigation |
+| :---: |
+| <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="Auto-Switch between Preview and Live Navigation" /> |
 
 </div>
 

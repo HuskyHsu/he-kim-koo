@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="he-kim-koo.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
+<img src="he-kim-koo-animated.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
 
 # Hé-Kim-Koo（火金姑）
 
@@ -52,9 +52,15 @@ flowchart LR
 
 <div align="center">
 
-| 即時導航與轉彎提示 | 全路線預覽與比例尺 | 自由探索與偏離警示 |
-| :---: | :---: | :---: |
-| <img src="store-assets/screenshot-1-navigation.jpg" width="260" alt="即時導航畫面" /> | <img src="store-assets/screenshot-2-preview.jpg" width="260" alt="全路線預覽模式" /> | <img src="store-assets/screenshot-3-modes.jpg" width="260" alt="自由探索與偏離警示" /> |
+| 即時導航與轉彎提示 | 全路線預覽與比例尺 |
+| :---: | :---: |
+| <img src="store-assets/screenshot-1-navigation.jpg" width="400" alt="即時導航畫面" /> | <img src="store-assets/screenshot-2-preview.jpg" width="400" alt="全路線預覽模式" /> |
+
+<br />
+
+| 自動切換：全路線預覽 ➔ 即時導航 |
+| :---: |
+| <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="全路線預覽自動切換至即時導航" /> |
 
 </div>
 
