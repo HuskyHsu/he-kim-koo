@@ -1,0 +1,159 @@
+<div align="center">
+
+<img src="he-kim-koo.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
+
+# Hé-Kim-Koo（火金姑）
+
+**[English](README.md) | [繁體中文](README.zh-TW.md)**
+
+**[網頁版路線轉換與手錶模擬器 →](https://huskyhsu.github.io/he-kim-koo/)**
+
+專為 Garmin 圓形 AMOLED 錶款打造的 100% 離線 GPS 軌跡藝術導航 Data Field 與互動式網頁路線工作站。
+
+[![Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.2%2B-007CC3?style=flat-square&logo=garmin&logoColor=white)](https://developer.garmin.com/connect-iq/)
+[![AMOLED Devices](https://img.shields.io/badge/Devices-24%20Round%20AMOLED-122C64?style=flat-square)](#支援錶款)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![MapLibre GL](https://img.shields.io/badge/MapLibre-GL-396CB2?style=flat-square)](https://maplibre.org/)
+[![Languages](https://img.shields.io/badge/Settings-eng%20%7C%20zht-10B981?style=flat-square)](resources-variants/zht/strings/strings.xml)
+
+<br />
+
+<img src="store-assets/hero-1440x720-zht.png" alt="Hé-Kim-Koo 螢光麵包屑軌跡導航" width="820" />
+
+</div>
+
+## 專案簡介
+
+**Hé-Kim-Koo（火金姑）** 取自台語的「螢火蟲」之意。就像夜晚在山徑間引路的點點微光，這款 Garmin Connect IQ 自訂資料欄位（Data Field）為**圓形 AMOLED Garmin 智慧手錶**帶來低功耗、高對比的**螢光麵包屑導航體驗**，適用於跑步、騎車、健行等戶外運動模式。
+
+整體設計堅持 **100% 離線、零網路連線**。透過網頁端路線工作站將 GPX 壓縮為極精簡的 **Google Encoded Polyline** 字串，再貼入手機 Garmin Connect App 設定即可使用；手錶端會將路線解碼為扁平整數微度陣列（< 1 KB 記憶體），並提供行進方向朝上（Heading-Up）投影、轉彎提示、里程火花與即時偏離路線警示。
+
+```mermaid
+flowchart LR
+    subgraph Sources["路線來源"]
+        P["精選 GPX 圖形庫"]
+        U["自訂 .gpx / .txt"]
+        L["現成 Polyline 字串"]
+    end
+
+    WEB["網頁版路線工作站<br/>轉角保留 RDP 簡化 · 手錶模擬器"]
+    GCM["Garmin Connect App<br/>於設定中貼上路線字串"]
+    WATCH["Garmin 手錶 Data Field<br/>微度陣列解碼 · Heading-Up HUD"]
+
+    Sources --> WEB
+    WEB -->|"Encoded Polyline<br/>(≤ 2048 字元)"| GCM
+    GCM -->|"藍牙同步"| WATCH
+```
+
+> [!NOTE]
+> 支援 **24 款圓形 AMOLED Garmin 手錶**（Connect IQ 3.2.0+），僅需 `Positioning` 定位權限。所有路線資料皆在瀏覽器與手錶端本地處理，不會上傳至任何伺服器。
+
+## 實機畫面
+
+<div align="center">
+
+| 即時導航與轉彎提示 | 全路線預覽與比例尺 | 自由探索與偏離警示 |
+| :---: | :---: | :---: |
+| <img src="store-assets/screenshot-1-navigation.jpg" width="260" alt="即時導航畫面" /> | <img src="store-assets/screenshot-2-preview.jpg" width="260" alt="全路線預覽模式" /> | <img src="store-assets/screenshot-3-modes.jpg" width="260" alt="自由探索與偏離警示" /> |
+
+</div>
+
+## 核心特色
+
+- **網頁版路線工作站（`web/`）**：提供 3 種來源分頁切換——**Presets**（精選圖形清單，支援直接下載原始 `.gpx`）、**Upload GPX**（轉角保留 RDP 自動壓縮）、**Polyline**（現成字串直接預覽）——加上 **Free Walk** 無路線模式、MapLibre GL 地圖（OSM / Voyager / Dark Matter 與 `Compare Raw` 對比）與 1:1 互動式手錶模擬器。
+- **螢光 AMOLED 視覺主題**：純黑省電底色搭配亮青色前方路線、淡青色已走過路段，以及白邊螢光綠 GPS 箭頭游標。
+- **轉彎提示與震動提醒**：在接近急轉彎（$\ge 38^\circ$、距離 $< 60\text{ m}$）時提供 $O(1)$ 即時轉彎方向徽章；進入臨近轉彎（$\le 20\text{ m}$）、偏離路線或完成路線時提供短暫震動提示。
+- **方向箭頭與里程火花**：沿可見路段顯示 50 m / 250 m 方向箭頭（支援正向／反向切換），搭配 24 點彗星尾跡與地面鎖定的 20 m 里程火花刻度。
+- **多感測器航向融合**：結合 GPS 速度向量、移動累積位移與靜止死區，並搭配電子羅盤合理性檢查與動態平滑濾波（$\alpha = 0.12\text{–}0.45$）。
+- **全路線預覽與自由探索模式**：距離路線 $> 250\text{ m}$ 或等待 GPS 定位時自動切換為縮圖預覽與起點指引箭頭；未設定路線時則顯示 `NO ROUTE` 自由紀錄軌跡。
+- **極致省記憶體與視窗裁切**：以扁平整數陣列（$10^{-5}$ 度）與 32-bit 位元遮罩儲存軌跡（總佔用 $< 1\text{ KB}$），並略過 `mapRange * 1.30` 範圍外的繪圖以節省電量。
+- **雙語 App 設定介面（`eng` / `zht`）**：手機端 Garmin Connect App 設定支援繁體中文與英文自動切換，手錶端 HUD 保持簡潔英文顯示。
+
+## 快速開始
+
+### 步驟 1：產生路線字串（`web/`）
+
+直接開啟線上版 **[網頁路線工作站](https://huskyhsu.github.io/he-kim-koo/)**，或在本地啟動開發伺服器：
+
+```bash
+make web
+# 或：cd web && npm install && npm run dev
+```
+
+1. 選擇 **Presets** 精選路線（也可下載原始 `.gpx`）、**Upload GPX** 上傳自己的 `.gpx` / `.txt` 檔，或使用 **Polyline** 直接預覽現成字串。
+2. 調整各項設定並在右側 **1:1 手錶模擬器** 即時確認效果。
+3. 點擊 **Copy Route String** 複製編碼後的 Google Polyline 字串。
+
+### 步驟 2：編譯手錶應用程式
+
+前置需求：**Garmin Connect IQ SDK** 與 **Java**（`scripts/build.sh` 會自動偵測本地 SDK，若無 `developer_key.der` 也會自動產生）。
+
+```bash
+make prg        # 編譯 USB 側載用 .prg（venu2plus）
+make iq         # 編譯 Connect IQ Store 用 .iq（含 24 款裝置）
+make all        # 同時編譯 .prg 與 .iq
+```
+
+> [!TIP]
+> 在安裝 Monkey C 擴充套件的 VS Code 中，可按 `Cmd + Shift + B` 執行建置任務，或按 `F5` 啟動 Connect IQ Simulator 進行離線模擬測試。
+
+### 步驟 3：安裝至 Garmin 手錶
+
+- **USB 側載（`.prg`）**：連接手錶（macOS 建議使用 [OpenMTP](https://openmtp.ganeshrp.com/)），將 `bin/hekimkoo.prg` 複製到手錶 `/GARMIN/APPS/` 資料夾後安全退出。
+- **Store 無線安裝（`.iq`）**：將 `bin/hekimkoo.iq` 上傳至 [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard)，即可透過手機 **Connect IQ Store** App 藍牙無線安裝。
+
+### 步驟 4：加入資料欄位與設定參數
+
+1. 在手錶上：**運動模式** ➔ **設定** ➔ **資料畫面** ➔ 選擇 **單一欄位（全螢幕）** ➔ **自訂資料欄位** ➔ **He-Kim-Koo (Route Field)**。
+2. 在手機 **Garmin Connect** App：**手錶** ➔ **活動、應用程式與更多** ➔ **資料欄位** ➔ **He-Kim-Koo (Route Field)** ➔ **設定**。
+3. 將複製的字串貼入 **路線字串 (Polyline)**，依需求調整顯示範圍（`50`–`1000` m）、方向、轉彎提示或震動後點擊**儲存**。
+
+## 支援錶款
+
+於 [manifest.xml](manifest.xml) 宣告支援（`minApiLevel="3.2.0"`，共 **24 款圓形 AMOLED 錶款**）：
+
+- **Venu 與 Vivoactive 系列（9 款）：** `venu2`、`venu2plus`、`venu2s`、`venu3`、`venu3s`、`venu441mm`、`venu445mm`、`vivoactive5`、`vivoactive6`
+- **Forerunner 系列（8 款）：** `fr165`、`fr165m`、`fr265`、`fr265s`、`fr57042mm`、`fr57047mm`、`fr965`、`fr970`
+- **Epix 與 Fenix 系列（7 款）：** `epix2`、`epix2pro42mm`、`epix2pro47mm`、`epix2pro51mm`、`fenix843mm`、`fenix847mm`、`fenix8pro47mm`
+
+## 專案結構
+
+```text
+he-kim-koo/
+├── manifest.xml                        # Connect IQ 設定檔（24 款 AMOLED 裝置、eng + zht）
+├── monkey.jungle                       # 建置設定（繁中語系與各裝置圖示路徑）
+├── Makefile                            # 常用指令：prg、iq、all、web、clean、key
+├── he-kim-koo.svg                      # 品牌向量 Logo
+├── PRIVACY.md                          # Connect IQ Store 隱私權政策
+├── source/                             # Monkey C 手錶端程式碼
+│   ├── RouteApp.mc                     # App 生命週期與設定變更監聽
+│   ├── RouteDataField.mc               # Heading-Up 投影、視窗裁切與 AMOLED HUD 繪製
+│   ├── PolylineDecoder.mc              # 零 GC Google Polyline 微度陣列解碼器
+│   ├── PreviewRenderer.mc              # 全路線縮圖與起點指引繪製
+│   └── RouteTests.mc                   # Monkey C 單元測試
+├── resources/                          # 基礎資源（70x70 圖示、設定檔、英文語系）
+├── resources-variants/                 # 變體資源（54–65px 各尺寸圖示與繁中語系）
+├── web/                                # 網頁端工具（React 19, Vite, Tailwind, MapLibre GL）
+│   ├── src/components/                 # 三步驟轉換器、MapLibre 地圖與 1:1 手錶模擬器
+│   ├── src/data/                       # 精選 GPX 路線庫與手錶規格定義
+│   └── src/lib/                        # GPX 簡化演算法、Polyline 編解碼與畫布渲染
+├── tests/                              # 設定同步與 XML 驗證測試（node --test）
+├── scripts/build.sh                    # Connect IQ SDK 自動偵測與打包腳本
+├── store-assets/                       # 商店主視覺、實機截圖與原始素材
+├── docs/                               # 架構規格書與商店上架文案
+└── .github/workflows/                  # CI 自動驗證／打包（.iq/.prg）與 GitHub Pages 部署
+```
+
+## 相關文件與 CI/CD
+
+| 文件 | 說明 |
+| :--- | :--- |
+| [架構規劃書](docs/architecture-plan.md) | 技術架構、記憶體預算與繪圖管線設計 |
+| [商店上架文案](docs/store-listing.md) | Garmin Connect IQ Store 審核與上架文案（[英文版](docs/store-listing-en.md) / [繁體中文版](docs/store-listing-zht.md)） |
+| [隱私權政策](PRIVACY.md) | 零追蹤、純離線隱私權聲明 |
+| [CI 驗證流程](.github/workflows/ci.yml) | 設定同步、XML 驗證、Web 測試、Connect IQ 編譯檢查與 Beta/Release `.iq` 打包 |
+| [Pages 部署流程](.github/workflows/pages.yml) | 自動建置 `web/dist` 並部署至 GitHub Pages |
+
+## 免責聲明
+
+_Garmin_、_Connect IQ_、_Venu_、_Vivoactive_、_Forerunner_、_Epix_ 與 _Fenix_ 為 Garmin Ltd. 或其子公司之註冊商標。Hé-Kim-Koo 為獨立開源專案，與 Garmin 官方無關聯亦未受其背書。

@@ -1,187 +1,159 @@
-<p align="center">
-  <img src="./he-kim-koo.svg" alt="Hé-Kim-Koo Logo" width="120" />
-</p>
+<div align="center">
 
-# Hé-Kim-Koo (Firefly) — Garmin GPS Breadcrumb Art Navigation Data Field
+<img src="he-kim-koo.svg" alt="Hé-Kim-Koo Logo" width="120" height="120" />
 
-**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Just like fireflies illuminating a dark trail at night, this custom Garmin Connect IQ Data Field brings a **bioluminescent breadcrumb navigation** experience to **round AMOLED Garmin watches** (Venu, Vivoactive, Forerunner, Epix, and Fenix series; Connect IQ 3.2.0+) for **running, cycling, hiking, walking, and other outdoor GPS activities**.
+# Hé-Kim-Koo
 
-Designed for **100% offline, zero-network** operation, Hé-Kim-Koo lets you run GPS art and custom routes without maps or cellular connectivity. Routes are compressed into ultra-compact **Google Encoded Polyline** strings using the companion web app and pasted into Garmin Connect App Settings. On the watch, the track decodes into a flat integer microdegree array ($< 1\text{ KB}$ heap memory) and renders with smooth heading-up projection, turn cue guidance, milestone sparks, and real-time off-course alerts.
+**[English](README.md) | [繁體中文](README.zh-TW.md)**
 
----
+**[Web Route Converter & Watch Simulator →](https://huskyhsu.github.io/he-kim-koo/)**
 
-## Project Structure
+100% offline Garmin GPS breadcrumb art navigation Data Field and interactive web route workstation for round AMOLED watches.
 
-```text
-.
-├── manifest.xml                        # Connect IQ manifest (24 round AMOLED devices, minApiLevel 3.2.0, eng + zht, Positioning only)
-├── monkey.jungle                       # Monkey C build configuration
-├── PRIVACY.md                          # Privacy policy for Garmin Connect IQ Store
-├── Makefile                            # Convenience targets (prg, iq, all, web, clean, key)
-├── resources/
-│   ├── drawables/
-│   │   ├── drawables.xml               # Bitmap drawable resource declaration
-│   │   └── launcher_icon.png           # 70x70 native AMOLED launcher icon
-│   ├── settings/
-│   │   ├── properties.xml              # Default property values
-│   │   └── settings.xml                # App Settings schema (routeString up to 2048 chars, HUD & map toggles)
-│   └── strings/
-│       └── strings.xml                 # English (eng) string resources
-├── resources-variants/
-│   ├── icons/                          # Per-device launcher icons (54, 56, 60, 61, 65px)
-│   └── zht/
-│       └── strings/
-│           └── strings.xml             # Traditional Chinese (zht) string resources
-├── source/
-│   ├── RouteApp.mc                     # App lifecycle & settings change listener
-│   ├── RouteDataField.mc               # Core compute, heading-up projection, culling & vector rendering
-│   ├── PolylineDecoder.mc              # Zero-GC Google Polyline microdegree decoder
-│   ├── PreviewRenderer.mc              # Full-route thumbnail, scale bar & start guidance renderer
-│   └── RouteTests.mc                   # Monkey C unit tests
-├── web/                                # Web Companion (React 19, Vite, Tailwind, MapLibre GL)
-│   ├── src/
-│   │   ├── components/                 # 3-step GPX converter, MapLibre route view, 1:1 watch simulator
-│   │   ├── data/                       # Curated sample routes & watch profiles
-│   │   └── lib/                        # GPX simplification engine, polyline encoder & watch canvas renderer
-│   └── package.json                    # Scripts: dev, build, preview, test (Vitest)
-├── docs/
-│   ├── architecture-plan.md            # Architecture and technical specifications
-│   └── store-listing.md                # Ready-to-paste Garmin Connect IQ Store submission copy (eng & zht)
-└── .github/workflows/
-    ├── ci.yml                          # Tests, Connect IQ compile checks & Beta/Release .iq packaging
-    └── pages.yml                       # Automated GitHub Pages deployment for web/
+[![Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.2%2B-007CC3?style=flat-square&logo=garmin&logoColor=white)](https://developer.garmin.com/connect-iq/)
+[![AMOLED Devices](https://img.shields.io/badge/Devices-24%20Round%20AMOLED-122C64?style=flat-square)](#supported-devices)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![MapLibre GL](https://img.shields.io/badge/MapLibre-GL-396CB2?style=flat-square)](https://maplibre.org/)
+[![Languages](https://img.shields.io/badge/Settings-eng%20%7C%20zht-10B981?style=flat-square)](resources-variants/zht/strings/strings.xml)
+
+<br />
+
+<img src="store-assets/hero-1440x720.png" alt="Hé-Kim-Koo Breadcrumb Art Navigation" width="820" />
+
+</div>
+
+## Overview
+
+**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Just like fireflies illuminating a dark trail at night, this custom Garmin Connect IQ Data Field brings a **bioluminescent breadcrumb navigation** experience to **round AMOLED Garmin watches** for outdoor activities (Run, Bike, Hike).
+
+Designed for **100% offline, zero-network** operation, Hé-Kim-Koo lets you run GPS art and custom routes without maps or cellular connectivity. Routes are compressed into ultra-compact **Google Encoded Polyline** strings in the web companion and pasted into Garmin Connect App Settings. On the watch, the track decodes into a flat integer microdegree array (< 1 KB heap memory) and renders with smooth heading-up projection, turn cue guidance, milestone sparks, and real-time off-course alerts.
+
+```mermaid
+flowchart LR
+    subgraph Sources["Route Sources"]
+        P["Preset GPX Library"]
+        U["Custom .gpx / .txt"]
+        L["Existing Polyline"]
+    end
+
+    WEB["Web Companion<br/>Corner-Preserving RDP · Watch Simulator"]
+    GCM["Garmin Connect App<br/>Paste Route String in Settings"]
+    WATCH["Garmin Watch Data Field<br/>Microdegree Array · Heading-Up HUD"]
+
+    Sources --> WEB
+    WEB -->|"Encoded Polyline<br/>(≤ 2048 chars)"| GCM
+    GCM -->|"Bluetooth Sync"| WATCH
 ```
 
----
+> [!NOTE]
+> Supports **24 round AMOLED Garmin watches** (Connect IQ 3.2.0+) and requires only the `Positioning` permission. No route data ever leaves your browser or watch.
 
-## Quick Start Guide
+## Screenshots
 
-### Step 1: Generate a Route String (`web/` Companion App)
+<div align="center">
 
-Use the **web** companion workstation (hosted via GitHub Pages or run locally):
+| Live Navigation & Turn Cues | Full-Route Preview & Scale Bar | Free Walk & Off-Course Alerts |
+| :---: | :---: | :---: |
+| <img src="store-assets/screenshot-1-navigation.jpg" width="260" alt="Live Navigation" /> | <img src="store-assets/screenshot-2-preview.jpg" width="260" alt="Full-Route Preview" /> | <img src="store-assets/screenshot-3-modes.jpg" width="260" alt="Free Walk and Off-Course Modes" /> |
+
+</div>
+
+## Features
+
+- **Web Route Workstation (`web/`)**: 3-tab source switcher (**Presets** with original `.gpx` download, **Upload GPX** with corner-preserving RDP simplification, and **Polyline** direct preview) plus **Free Walk** mode, MapLibre GL map view (OSM / Voyager / Dark Matter + `Compare Raw`), and a 1:1 interactive watch simulator.
+- **Bioluminescent AMOLED Theme**: Deep black AMOLED canvas, Electric Cyan upcoming route, dimmed Slate-Cyan completed segments, and a firefly-green GPS chevron cursor with a crisp white border.
+- **Turn Cue Guidance & Haptics**: $O(1)$ real-time turn guidance within 60 m of precomputed sharp corners ($\ge 38^\circ$), with dual-stage badges and brief haptic vibration for imminent turns ($\le 20\text{ m}$), off-course alerts, and completion.
+- **Directional Chevrons & Milestone Sparks**: 50 m / 250 m directional chevrons along visible segments (supporting Forward / Reverse) paired with a 24-point comet wake and 20 m ground-locked milestone sparks.
+- **Multi-Sensor Heading & Adaptive Smoothing**: Fuses GPS Doppler track, a 4-sample displacement window, and stationary deadband with compass sanity checks ($\alpha = 0.12\text{–}0.45$).
+- **Preview & Free Walk Modes**: Auto-switches to an auto-scaled full-route thumbnail with a radial start-guidance arrow when `> 250 m` from the route or waiting for GPS; supports `NO ROUTE` free-exploration breadcrumb tracking.
+- **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays ($10^{-5}\text{ deg}$) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
+- **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch HUD.
+
+## Getting Started
+
+### Step 1: Generate a Route String (`web/`)
+
+Use the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)** online or run it locally:
 
 ```bash
 make web
 # or: cd web && npm install && npm run dev
 ```
 
-1. Open the web companion and **import a `.gpx` file** (or choose a curated sample route).
-2. The client-side GPX engine automatically performs:
-   - **Corner Preservation ($> 45^\circ$)**: Locks sharp turning angles to preserve GPS art shapes and text strokes.
-   - **Dynamic Binary-Search RDP Simplification**: Converges cleanly to an optimal point budget for watch memory.
-   - **Google Polyline Encoding**: Produces a compact ASCII string (typically 300–500 characters; supported up to 2048 characters).
-3. Preview the route live on the **1:1 Venu 2 Plus AMOLED simulator** and click **Copy Route String**.
-
----
+1. Choose a **Preset** route (or download its original `.gpx`), **Upload** your own `.gpx` / `.txt` file, or **Preview** an existing Polyline string.
+2. Adjust settings and preview live on the **1:1 watch simulator**.
+3. Click **Copy Route String** to copy the encoded Google Polyline.
 
 ### Step 2: Build the Watch App
 
-#### Method A: Automated CLI (`make` / `build.sh`)
+Prerequisites: **Garmin Connect IQ SDK** and **Java** (`scripts/build.sh` auto-detects your local SDK and generates `developer_key.der` if missing).
 
 ```bash
-# 1. Build .prg for direct USB sideloading to the watch
-make prg        # or: ./scripts/build.sh prg
-
-# 2. Build .iq package for Garmin Connect IQ Store
-make iq         # or: ./scripts/build.sh iq
-
-# 3. Build both .prg and .iq
-make all        # or: ./scripts/build.sh all
+make prg        # Build .prg for direct USB sideloading (venu2plus)
+make iq         # Build .iq package for Garmin Connect IQ Store (24 devices)
+make all        # Build both .prg and .iq
 ```
 
-*`scripts/build.sh` automatically detects your installed Connect IQ SDK, configures Java, and generates `developer_key.der` if one is not present.*
-
-#### Method B: VS Code / IDE Tasks
-
-Press `Cmd + Shift + B` and select **"Build All (.prg & .iq)"**, **"Build .prg (USB Sideload to Watch)"**, or **"Build .iq (Connect IQ Store Beta)"**.
-
----
+> [!TIP]
+> In VS Code with the Monkey C extension, press `Cmd + Shift + B` to run build tasks or `F5` to launch the Connect IQ Simulator for offline testing.
 
 ### Step 3: Install onto Your Garmin Watch
 
-#### Option A: USB Sideload (Local Testing)
-
-1. **Connect Watch**:
-   - **macOS**: Garmin watches use MTP mode — open [OpenMTP](https://openmtp.ganeshrp.com/) or Android File Transfer.
-   - **Windows**: The watch appears directly in File Explorer.
-2. **Copy Binary**: Place `bin/hekimkoo.prg` into `/GARMIN/APPS/` on the watch.
-3. **Eject & Disconnect** the USB cable.
-
-#### Option B: Wireless Install via Garmin Connect IQ Store
-
-1. Build `bin/hekimkoo.iq` with `make iq` (or download the signed artifact from GitHub Actions).
-2. Upload the `.iq` package to the [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard) (as a Beta or public release).
-3. Open the **Connect IQ Store** mobile app and tap **Install** to sync wirelessly over Bluetooth.
-
----
+- **USB Sideload (`.prg`)**: Connect your watch (on macOS use [OpenMTP](https://openmtp.ganeshrp.com/) for MTP), copy `bin/hekimkoo.prg` into `/GARMIN/APPS/`, and safely eject.
+- **Wireless Beta / Release (`.iq`)**: Upload `bin/hekimkoo.iq` to the [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard) and install via the **Connect IQ Store** phone app.
 
 ### Step 4: Add the Data Field & Configure Settings
 
-1. **Enable on the Watch**:
-   - Press the top-right button ➔ select any outdoor activity (e.g., **Run**, **Bike**, or **Hike**).
-   - Long-press the bottom-right button ➔ **[Activity] Settings** ➔ **Data Screens**.
-   - Select or add a **1-Field (full-screen)** layout.
-   - Assign the field to **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
-2. **Paste Route & Customize in Garmin Connect**:
-   - Open the **Garmin Connect** mobile app ➔ select your watch (e.g. **Venu 2 Plus**) ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **He-Kim-Koo (Route Field)** ➔ **Settings**.
-   - Paste your polyline into **Route String** and adjust any preferences:
-     - **Route Direction**: Forward (Original) or Reverse (Inverted)
-     - **Map View Range (Meters)**: `50`–`1000` m (default: `175` m)
-     - **Show Direction Chevrons**: Toggle 50 m / 250 m directional chevrons
-     - **Dim Completed Path**: Dim traversed segments while keeping the upcoming route bright cyan
-     - **Corner Anchor Dots**: Display glowing beacon dots at sharp intersections
-     - **Upcoming Turn Cue (<60m)**: Show compact turn indicator badge before corners
-     - **Remaining & Progress %**: Show remaining distance and completion percentage at the bottom
-     - **Haptic Vibration Alerts**: Brief vibration for imminent turns ($\le 20\text{ m}$), off-course alerts, and route completion
-   - Tap **Save** — the watch updates immediately.
+1. On your watch: **Activity** ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
+2. In the **Garmin Connect** mobile app: **Watch** ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **He-Kim-Koo (Route Field)** ➔ **Settings**.
+3. Paste your polyline into **Route String**, tune range (`50`–`1000` m), direction, chevrons, turn cues, or haptics, and tap **Save**.
 
----
+## Supported Devices
 
-## Supported Devices (24 Round AMOLED Models)
+Declared in [manifest.xml](manifest.xml) (`minApiLevel="3.2.0"`, **24 round AMOLED models**):
 
-Declared in `manifest.xml` (`minApiLevel="3.2.0"`):
+- **Venu & Vivoactive (9):** `venu2`, `venu2plus`, `venu2s`, `venu3`, `venu3s`, `venu441mm`, `venu445mm`, `vivoactive5`, `vivoactive6`
+- **Forerunner (8):** `fr165`, `fr165m`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr965`, `fr970`
+- **Epix & Fenix (7):** `epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix843mm`, `fenix847mm`, `fenix8pro47mm`
 
-- **Venu & Vivoactive AMOLED (9):** `venu2`, `venu2plus`, `venu2s`, `venu3`, `venu3s`, `venu441mm`, `venu445mm`, `vivoactive5`, `vivoactive6`
-- **Forerunner AMOLED (8):** `fr165`, `fr165m`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr965`, `fr970`
-- **Epix & Fenix AMOLED (7):** `epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix843mm`, `fenix847mm`, `fenix8pro47mm`
+## Repository Structure
 
----
+```text
+he-kim-koo/
+├── manifest.xml                        # Connect IQ manifest (24 AMOLED devices, eng + zht)
+├── monkey.jungle                       # Build config (zht strings & per-device icon paths)
+├── Makefile                            # Targets: prg, iq, all, web, clean, key
+├── he-kim-koo.svg                      # Brand vector logo
+├── PRIVACY.md                          # Privacy policy for Connect IQ Store
+├── source/                             # Monkey C Data Field source
+│   ├── RouteApp.mc                     # App lifecycle & settings listener
+│   ├── RouteDataField.mc               # Heading-up projection, culling & AMOLED HUD
+│   ├── PolylineDecoder.mc              # Zero-GC Google Polyline microdegree decoder
+│   ├── PreviewRenderer.mc              # Full-route thumbnail & start guidance renderer
+│   └── RouteTests.mc                   # Monkey C unit tests
+├── resources/                          # Base resources (70x70 icon, settings, eng strings)
+├── resources-variants/                 # Variant resources (54–65px icons & zht strings)
+├── web/                                # Web Companion (React 19, Vite, Tailwind, MapLibre GL)
+│   ├── src/components/                 # 3-step converter, MapLibre view, 1:1 watch simulator
+│   ├── src/data/                       # Preset GPX routes & watch profiles
+│   └── src/lib/                        # GPX simplification, polyline codec & canvas renderer
+├── tests/                              # Config & settings sync tests (node --test)
+├── scripts/build.sh                    # Connect IQ SDK auto-detection & packaging script
+├── store-assets/                       # Store hero banners, screenshots & raw captures
+├── docs/                               # Architecture specs & store listing copy
+└── .github/workflows/                  # CI verification (.iq/.prg) & GitHub Pages deploy
+```
 
-## Core Technical Features
+## Documentation & CI/CD
 
-| Feature | Description |
+| Document | Description |
 | :--- | :--- |
-| **Bioluminescent AMOLED Theme** | Deep black AMOLED canvas, Electric Cyan (4 px) upcoming route, Dimmed Slate-Cyan (3 px) completed path with active segment split, and a bioluminescent firefly-green GPS chevron cursor with crisp white border. |
-| **Turn Cue Guidance (TBT)** | $O(1)$ real-time turn guidance within 60 m of precomputed sharp corners ($\ge 38^\circ$): dual-stage vector badges (slate-blue approaching vs. amber imminent at $\le 20\text{ m}$) showing turn direction and remaining distance. |
-| **Directional Chevrons (50m / 250m Gauge)** | Subtle `>` chevrons every 50 m and prominent bold `>` chevrons every 250 m along visible segments. Automatically dim once passed, and can be toggled or inverted (**Forward / Reverse**). |
-| **Comet Stream & 20m Milestone Sparks** | 24-point comet wake (5 m step) paired with **20-meter ground-locked milestone sparks** (10 dots covering 200 m) that remain anchored in world coordinates and fade in place as a live distance gauge. |
-| **Multi-Sensor Heading & Adaptive Alpha** | Fuses GPS Doppler track ($> 1.4\text{ m/s}$), a 4-sample accumulated displacement window ($0.6\text{–}1.4\text{ m/s}$), and stationary deadband ($< 0.6\text{ m/s}$) with electronic compass sanity checks and dynamic smoothing ($\alpha = 0.12\text{–}0.45$). |
-| **Full-Route Preview Mode** | Activates automatically when out-of-range ($> 250\text{ m}$) or waiting for GPS: auto-scaled route thumbnail, adaptive scale bar, total distance capsule, and radial start-guidance arrow. |
-| **Free-Exploration Mode** | Displays the heading-up cursor, live comet wake, milestone sparks, and a top `NO ROUTE` capsule when no route string is configured. |
-| **Robust Off-Course Detection** | High-contrast `OFF COURSE (+XXm)` alert banner triggered after 3 consecutive samples $> 35\text{ m}$, with $\le 25\text{ m}$ hysteresis recovery and low-accuracy GPS rejection. |
-| **Flat Microdegree Integer Array** | Stores coordinates in flat `Array<Number>` ($10^{-5}$ deg) with a packed 32-bit bitfield visited array ($< 20\text{ B}$), keeping route memory under $1\text{ KB}$ to prevent OOM crashes. |
-| **Dynamic Viewport Culling** | Skips 2D projection and drawing for segments outside `mapRange * 1.30`, conserving CPU cycles and AMOLED battery life. |
+| [Architecture Plan](docs/architecture-plan.md) | Technical architecture, memory budget, and rendering pipeline |
+| [Store Listing Guide](docs/store-listing.md) | Garmin Connect IQ Store submission copy ([English](docs/store-listing-en.md) / [繁體中文](docs/store-listing-zht.md)) |
+| [Privacy Policy](PRIVACY.md) | Zero-telemetry offline privacy statement |
+| [CI Workflow](.github/workflows/ci.yml) | Settings sync, XML checks, Web tests, Connect IQ compile & Beta/Release `.iq` packaging |
+| [Pages Workflow](.github/workflows/pages.yml) | Automated GitHub Pages deployment from `web/dist` |
 
----
+## Disclaimer
 
-## CI/CD & Release Workflow
-
-- **CI Verification (`.github/workflows/ci.yml`)**:
-  - **Settings Sync & XML Validation**: Runs `node --test tests/*.test.mjs` and validates `manifest.xml` and all `resources*/**/*.xml` files (including `resources/` and `resources-zht/`).
-  - **Web Build & Test**: Runs `npx tsc --noEmit`, `npm test` (Vitest), and `npm run build` in `web/`.
-  - **Garmin Connect IQ Compile Check**: Compiles both the release `.prg` (`-w -r`) and unit-test `.prg` (`-w -t`) for `venu2plus`.
-  - **Signed `.iq` & `.prg` Packaging** (on non-PR pushes, using `GARMIN_DEVELOPER_KEY_BASE64` in the `key` environment):
-    - **Branch pushes** build a **Beta** package (`1.0.<run_number>`, `He-Kim-Koo (Beta)`).
-    - **Tag pushes (`v*`, e.g., `v1.0.0`)** build a **Release** package using `GARMIN_RELEASE_APP_ID` (GitHub Environment Variable or Secret) and set the `manifest.xml` version directly from the tag.
-- **GitHub Pages (`.github/workflows/pages.yml`)**:
-  - Automatically builds and deploys `web/dist` to GitHub Pages whenever `web/**` is updated on `main` or `master` (supports optional `VITE_CARTO_API_KEY`).
-
----
-
-## Offline Simulator Testing
-
-To test in the Connect IQ Simulator (VS Code):
-
-1. Press `F5` to launch the Connect IQ simulator for `venu2plus`.
-2. In the simulator menu, select **Simulation** ➔ **FIT Data** ➔ **Simulate Data** (or load a recorded GPX track).
-3. Open **File** ➔ **Edit Persistent Storage** ➔ **Edit Properties** and paste a Polyline string into `routeString` to verify decoding, rendering, turn cues, and off-course alerts.
+_Garmin_, _Connect IQ_, _Venu_, _Vivoactive_, _Forerunner_, _Epix_, and _Fenix_ are trademarks of Garmin Ltd. or its subsidiaries. Hé-Kim-Koo is an independent open-source project and is not affiliated with or endorsed by Garmin.
