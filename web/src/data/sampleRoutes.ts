@@ -1,6 +1,8 @@
 export interface SampleRoute {
   id: string;
   name: string;
+  region?: string;
+  distanceLabel?: string;
   description: string;
   gpx?: string;
   isNoRoute?: boolean;
@@ -12,7 +14,9 @@ export const SAMPLE_ROUTES: SampleRoute[] = [
   {
     id: "taipei-dino",
     name: "Taipei Dino",
-    description: "Classic Taipei street-art dinosaur loop (~3.8 km)",
+    region: "Taipei",
+    distanceLabel: "~3.8 km",
+    description: "Classic Taipei street-art dinosaur loop",
     gpx: TAIPEI_DINO_GPX,
   },
   {
@@ -22,3 +26,16 @@ export const SAMPLE_ROUTES: SampleRoute[] = [
     isNoRoute: true,
   },
 ];
+
+export function downloadSampleGpx(sample: SampleRoute): void {
+  if (!sample.gpx) return;
+  const blob = new Blob([sample.gpx], { type: "application/gpx+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${sample.id}.gpx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

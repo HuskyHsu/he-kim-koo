@@ -24,7 +24,7 @@ Offline glowing breadcrumb & GPS art navigation for Garmin AMOLED watches withou
 ## 3. Full Description
 
 ```text
-Many Garmin watches do not support native GPX route import. Hé-Kim-Koo solves this by pre-optimizing and simplifying heavy GPX tracks so your routes stay within watch memory limits and run smoothly—100% offline.
+Not every Garmin watch comes with built-in GPX or course import—especially everyday lifestyle watches like the Venu and Vivoactive series. Hé-Kim-Koo was created so these watches can easily follow custom trails and run your own GPS art! By pre-optimizing and simplifying heavy GPX data beforehand, routes stay light and run smoothly offline within strict watch memory limits.
 
 Hé-Kim-Koo (火金姑 / hé-kim-ko͘) is the Taiwanese Hokkien word for "firefly." Inspired by fireflies lighting up a dark trail, this custom Run Data Field turns your AMOLED watch into a crisp, high-contrast bioluminescent breadcrumb navigator—built for GPS art runners and trail explorers.
 

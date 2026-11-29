@@ -475,7 +475,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
 
       {/* Top-Left: Basemap Switcher */}
       {cartoApiKey && (
-        <div className="absolute top-3 left-3 z-10 inline-flex rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-xs backdrop-blur-xs">
+        <div className="absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-4.5rem)] overflow-x-auto rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-xs backdrop-blur-xs">
           {(
             [
               { id: 'street', label: 'OSM' },
@@ -487,7 +487,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
               key={option.id}
               type="button"
               onClick={() => setBasemap(option.id)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${
                 basemap === option.id
                   ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -537,13 +537,13 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
       {/* Bottom-Left: Minimal Legend & Compare Raw Toggle */}
       {hasTrack && (
         <div
-          className={`absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-medium shadow-xs backdrop-blur-xs transition-colors ${
+          className={`absolute bottom-3 left-3 z-10 inline-flex max-w-[calc(100%-4rem)] items-center gap-x-2 overflow-x-auto rounded-xl border px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap shadow-xs backdrop-blur-xs transition-colors sm:gap-x-3 sm:px-3 ${
             basemap === 'dark'
               ? 'border-slate-700/80 bg-slate-900/85 text-slate-200'
               : 'border-slate-200/80 bg-white/92 text-slate-600'
           }`}
         >
-          <span className="flex items-center gap-1.5">
+          <span className="flex shrink-0 items-center gap-1.5">
             <span
               className={`h-1 w-3.5 rounded-full ${
                 basemap === 'dark'
@@ -553,9 +553,11 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
                     : 'bg-[#2563EB]'
               }`}
             />
-            Watch Route
+            <span>
+              <span className="hidden sm:inline">Watch </span>Route
+            </span>
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex shrink-0 items-center gap-1.5">
             <span
               className={`h-2.5 w-2.5 rounded-full border-2 ${
                 basemap === 'dark'
@@ -565,7 +567,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
             />
             Start
           </span>
-          <span className="flex items-center gap-1.5">
+          <span className="flex shrink-0 items-center gap-1.5">
             <span
               className={`h-2.5 w-2.5 rounded-full border-2 ${
                 basemap === 'dark'
@@ -578,14 +580,14 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
 
           <span
             aria-hidden="true"
-            className={`h-3.5 w-px ${basemap === 'dark' ? 'bg-slate-700' : 'bg-slate-200'}`}
+            className={`h-3.5 w-px shrink-0 ${basemap === 'dark' ? 'bg-slate-700' : 'bg-slate-200'}`}
           />
 
           <button
             type="button"
             onClick={() => setCompareRaw((v) => !v)}
             aria-pressed={compareRaw}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
               compareRaw
                 ? basemap === 'dark'
                   ? 'bg-white/15 text-white ring-1 ring-white/25'
@@ -604,7 +606,9 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
                     : 'border-slate-500'
               }`}
             />
-            <span>Compare Raw</span>
+            <span>
+              Compare<span className="hidden sm:inline"> Raw</span>
+            </span>
           </button>
         </div>
       )}
