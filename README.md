@@ -58,9 +58,11 @@ flowchart LR
 
 <br />
 
-| Auto-Switch: Route Preview ➔ Live Navigation |
+| Auto-Switch: Route Preview (`> 250 m`) ➔ Live Navigation (`≤ 250 m`) |
 | :---: |
 | <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="Auto-Switch between Preview and Live Navigation" /> |
+
+<sub>Shows the full-route overview while `> 250 m` from the track (or waiting for GPS), and automatically switches to heading-up Live Navigation once you approach within `250 m`.</sub>
 
 </div>
 
@@ -71,7 +73,7 @@ flowchart LR
 - **Turn Cue Guidance & Haptics**: $O(1)$ real-time turn guidance within 60 m of precomputed sharp corners ($\ge 38^\circ$), with dual-stage badges and brief haptic vibration for imminent turns ($\le 20\text{ m}$), off-course alerts, and completion.
 - **Directional Chevrons & Milestone Sparks**: 50 m / 250 m directional chevrons along visible segments (supporting Forward / Reverse) paired with a 24-point comet wake and 20 m ground-locked milestone sparks.
 - **Multi-Sensor Heading & Adaptive Smoothing**: Fuses GPS Doppler track, a 4-sample displacement window, and stationary deadband with compass sanity checks ($\alpha = 0.12\text{–}0.45$).
-- **Preview & Free Walk Modes**: Auto-switches to an auto-scaled full-route thumbnail with a radial start-guidance arrow when `> 250 m` from the route or waiting for GPS; supports `NO ROUTE` free-exploration breadcrumb tracking.
+- **Preview & Free Walk Modes**: Automatically stays in **Full-Route Preview** (auto-scaled route thumbnail, scale bar, and radial start-guidance arrow, with off-course alerts suppressed) while your nearest distance to the track is `> 250 m` or waiting for GPS, and switches seamlessly to heading-up **Live Navigation** once within `250 m`; supports `NO ROUTE` free-exploration breadcrumb tracking.
 - **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays ($10^{-5}\text{ deg}$) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
 - **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch HUD.
 
