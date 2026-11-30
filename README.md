@@ -28,6 +28,10 @@
 
 Designed for **100% offline, zero-network** operation, Hé-Kim-Koo lets you run GPS art and custom routes without maps or cellular connectivity. Routes are compressed into ultra-compact **Google Encoded Polyline** strings in the web companion and pasted into Garmin Connect App Settings. On the watch, the track decodes into a flat integer microdegree array (< 1 KB heap memory) and renders with smooth heading-up projection, turn cue guidance, milestone sparks, and real-time off-course alerts.
 
+> [!WARNING]
+> **For Recreational Urban GPS Art Only — Not for Mountaineering or Serious Outdoor Navigation.**
+> Because GPX tracks undergo point simplification/compression to fit watch memory limits and the Data Field renders **without any base map, streets, terrain, or elevation contours**, it is **not suitable for mountain hiking, backcountry trails, or safety-critical navigation**. It is intended for casual city GPX drawing and recreational park/street runs or rides. Always stay aware of your surroundings and use dedicated mapping tools when needed.
+
 ```mermaid
 flowchart LR
     subgraph Sources["Route Sources"]
@@ -113,6 +117,9 @@ make web
 1. Choose a **Preset** route (or download its original `.gpx`), **Upload** your own `.gpx` / `.txt` file, or **Preview** an existing Polyline string.
 2. Adjust settings and preview live on the **1:1 watch simulator**.
 3. Click **Copy Route String** to copy the encoded Google Polyline.
+
+> [!TIP]
+> Don't have a `.gpx` file yet and want to draw your own route or GPS art? You can design and export a `.gpx` file on [gpx.studio](https://gpx.studio/app), then upload it to the Web Route Companion.
 
 ### Step 2: Build the Watch App
 
