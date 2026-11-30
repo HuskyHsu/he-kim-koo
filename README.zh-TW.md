@@ -8,7 +8,7 @@
 
 **[網頁版路線轉換與手錶模擬器 →](https://huskyhsu.github.io/he-kim-koo/)**
 
-專為 Garmin 圓形 AMOLED 錶款打造的 100% 離線 GPS 軌跡藝術導航 Data Field 與互動式網頁路線工作站。
+專為 Garmin 圓形 AMOLED 錶款打造的 100% 離線 GPS 軌跡藝術導航 Data Field 與互動式路線助手網站。
 
 [![Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.2%2B-007CC3?style=flat-square&logo=garmin&logoColor=white)](https://developer.garmin.com/connect-iq/)
 [![AMOLED Devices](https://img.shields.io/badge/Devices-24%20Round%20AMOLED-122C64?style=flat-square)](#支援錶款)
@@ -24,30 +24,19 @@
 
 ## 專案簡介
 
-**Hé-Kim-Koo（火金姑）** 取自台語的「螢火蟲」之意。就像夜晚在山徑間引路的點點微光，這款 Garmin Connect IQ 自訂資料欄位（Data Field）為**圓形 AMOLED Garmin 智慧手錶**帶來低功耗、高對比的**螢光麵包屑導航體驗**，適用於跑步、騎車、健行等戶外運動模式。
+**Hé-Kim-Koo（火金姑）** 取自台語的「螢火蟲」之意。專為**不支援原生 GPX 匯入的 Garmin AMOLED 錶款**（如 **Venu**、**Vivoactive** 系列，亦相容 Forerunner、Epix 與 Fenix 圓形 AMOLED 錶款）打造，這款 **100% 離線**的 Connect IQ 自訂資料欄位（Data Field）能在錶面呈現高對比的**螢光麵包屑導航軌跡**，適合市區趣味 GPS 繪圖（GPX 畫圖）、日常慢跑、單車與健行。
 
-整體設計堅持 **100% 離線、零網路連線**。透過網頁端路線工作站將 GPX 壓縮為極精簡的 **Google Encoded Polyline** 字串，再貼入手機 Garmin Connect App 設定即可使用；手錶端會將路線解碼為扁平整數微度陣列（< 1 KB 記憶體），並提供行進方向朝上（Heading-Up）投影、轉彎提示、里程火花與即時偏離路線警示。
+> [!IMPORTANT]
+> **使用前必看：必須搭配網頁轉換工具**
+> 本資料欄位無法直接讀取 `.gpx` 檔案。使用前請先透過免費的 **[路線助手網站](https://huskyhsu.github.io/he-kim-koo/)** 將 GPX 路線轉換並複製為精簡的 **路線字串（Google Encoded Polyline）**，再貼入手機 Garmin Connect App 設定中即可使用。
 
 > [!WARNING]
 > **僅適合市區休閒與娛樂性質的 GPX 繪圖，不適合實際登山或專業戶外導航。**
 > 由於路線會經過航點簡化與壓縮以符合手錶記憶體限制，且手錶畫面僅顯示發光軌跡線、**沒有任何地圖底圖、道路資訊、地形或等高線等圖資**，請勿用於登山、越野探險或任何攸關安全的戶外導航。本工具主要定位於城市街道、河濱公園等環境單純的趣味 GPX 繪圖與休閒運動遊玩，行進間請隨時留意周遭路況並搭配專業地圖工具。
 
-```mermaid
-flowchart LR
-    subgraph Sources["路線來源"]
-        P["精選 GPX 圖形庫"]
-        U["自訂 .gpx / .txt"]
-        L["現成 Polyline 字串"]
-    end
-
-    WEB["網頁版路線工作站<br/>轉角保留 RDP 簡化 · 手錶模擬器"]
-    GCM["Garmin Connect App<br/>於設定中貼上路線字串"]
-    WATCH["Garmin 手錶 Data Field<br/>微度陣列解碼 · Heading-Up HUD"]
-
-    Sources --> WEB
-    WEB -->|"Encoded Polyline<br/>(≤ 2048 字元)"| GCM
-    GCM -->|"藍牙同步"| WATCH
-```
+<div align="center">
+  <img src="store-assets/workflow-zht.svg" width="520" alt="Hé-Kim-Koo 使用流程：1. 路線助手網站 2. Garmin Connect App 3. Garmin 手錶離線導航" />
+</div>
 
 > [!NOTE]
 > 支援 **24 款圓形 AMOLED Garmin 手錶**（Connect IQ 3.2.0+），僅需 `Positioning` 定位權限。所有路線資料皆在瀏覽器與手錶端本地處理，不會上傳至任何伺服器。
@@ -72,7 +61,7 @@ flowchart LR
 
 </div>
 
-### 網頁版路線工作站（手機版為主・電腦版展示）
+### 路線助手網站
 
 <div align="center">
 
@@ -84,7 +73,7 @@ flowchart LR
 
 <br />
 
-**電腦版工作台** — 左右雙欄同時操作路線轉換、MapLibre 街道地圖與即時 AMOLED 模擬器：
+**電腦版介面** — 左右雙欄同時操作路線轉換、MapLibre 街道地圖與即時 AMOLED 模擬器：
 
 | 路線地圖檢視 | 手錶模擬器檢視 |
 | :---: | :---: |
@@ -94,7 +83,7 @@ flowchart LR
 
 ## 核心特色
 
-- **網頁版路線工作站（`web/`）**：提供 3 種來源分頁切換——**Presets**（精選圖形清單，支援直接下載原始 `.gpx`）、**Upload GPX**（轉角保留 RDP 自動壓縮）、**Polyline**（現成字串直接預覽）——加上 **Free Walk** 無路線模式、MapLibre GL 地圖（OSM / Voyager / Dark Matter 與 `Compare Raw` 對比）與 1:1 互動式手錶模擬器。
+- **路線助手網站（`web/`）**：提供 3 種來源分頁切換——**Presets**（精選圖形清單，支援直接下載原始 `.gpx`）、**Upload GPX**（轉角保留 RDP 自動壓縮）、**Polyline**（現成字串直接預覽）——加上 **Free Walk** 無路線模式、MapLibre GL 地圖（OSM / Voyager / Dark Matter 與 `Compare Raw` 對比）與 1:1 互動式手錶模擬器。
 - **螢光 AMOLED 視覺主題**：純黑省電底色搭配亮青色前方路線、淡青色已走過路段，以及白邊螢光綠 GPS 箭頭游標。
 - **轉彎提示與震動提醒**：在接近急轉彎（≥ 38°、距離 < 60 m）時提供 `O(1)` 即時轉彎方向徽章；進入臨近轉彎（≤ 20 m）、偏離路線或完成路線時提供短暫震動提示。
 - **方向箭頭與里程火花**：沿可見路段顯示 50 m / 250 m 方向箭頭（支援正向／反向切換），搭配 24 點彗星尾跡與地面鎖定的 20 m 里程火花刻度。
@@ -103,25 +92,46 @@ flowchart LR
 - **極致省記憶體與視窗裁切**：以扁平整數陣列（10⁻⁵ 度）與 32-bit 位元遮罩儲存軌跡（總佔用 < 1 KB），並略過 `mapRange * 1.30` 範圍外的繪圖以節省電量。
 - **雙語 App 設定介面（`eng` / `zht`）**：手機端 Garmin Connect App 設定支援繁體中文與英文自動切換，手錶端 HUD 保持簡潔英文顯示。
 
-## 快速開始
+## 使用方式
 
-### 步驟 1：產生路線字串（`web/`）
+### 步驟 1：安裝資料欄位
 
-直接開啟線上版 **[網頁路線工作站](https://huskyhsu.github.io/he-kim-koo/)**，或在本地啟動開發伺服器：
+透過 **Garmin Connect IQ Store** 將 **He-Kim-Koo (Route Field)** 安裝至手錶（若要自行編譯或 USB 側載，請見下方 [開發者建置](#開發者建置)）。
+
+### 步驟 2：產生路線字串
+
+開啟 **[路線助手網站](https://huskyhsu.github.io/he-kim-koo/)**：
+
+1. 選擇 **Presets** 精選路線（也可下載原始 `.gpx`）、**Upload GPX** 上傳自己的 `.gpx` / `.txt` 檔，或使用 **Polyline** 直接預覽現成字串。
+2. 選擇 **Forward（正向）** 或 **Reverse（逆向）**，並在右側 **1:1 手錶模擬器** 即時確認顯示效果。
+3. 點擊 **Copy Garmin Route Code** 複製編碼後的 Google Polyline 字串。
+
+> [!TIP]
+> 如果沒有現成的 `.gpx` 檔、想自行繪製路線或 GPS 圖案，可以先至 [gpx.studio](https://gpx.studio/app) 繪製並下載 `.gpx` 檔案，再匯入路線助手網站進行轉換。
+
+### 步驟 3：加入資料欄位與設定參數
+
+1. **在手錶上：** 選擇任一活動（如跑步、步行、單車）➔ **設定** ➔ **資料畫面** ➔ 選擇 **單一欄位（全螢幕）** ➔ **自訂資料欄位** ➔ **He-Kim-Koo (Route Field)**。
+2. **在手機 Garmin Connect App：** 選擇您的手錶 ➔ **活動、應用程式與更多** ➔ **資料欄位** ➔ **He-Kim-Koo (Route Field)** ➔ **設定**。
+3. 將複製的字串貼入 **路線字串 (Polyline)**，依需求調整偏好設定後點擊 **儲存**。
+
+### 運作方式與設定說明
+
+- **自動切換預覽與即時導航：** 距離路線最近點超過 `250 m`（或等待 GPS 定位中）時，自動進入 **全路線總覽**（顯示比例尺與起點指引箭頭，並抑制偏離警示）；靠近至 `250 m` 範圍內即自動切換為車頭朝上（Heading-Up）**即時導航**。
+- **偏離路線警示：** 偏離軌跡時會立即顯示 `OFF COURSE` 提醒（可搭配震動），回到路線後自動恢復。
+- **自由探索模式（Free Walk）：** 若將 **路線字串** 留空，手錶仍會顯示即時朝向游標與發光軌跡尾流。
+- **可調設定項目：** 在 Garmin Connect App 設定中可調整 **顯示範圍**（`50`–`1000` m）、**路線方向**（正向／逆向）、**方向箭頭**、**轉彎提示**與 **震動提醒**。
+
+## 開發者建置
+
+### 路線助手網站（`web/`）
 
 ```bash
 make web
 # 或：cd web && npm install && npm run dev
 ```
 
-1. 選擇 **Presets** 精選路線（也可下載原始 `.gpx`）、**Upload GPX** 上傳自己的 `.gpx` / `.txt` 檔，或使用 **Polyline** 直接預覽現成字串。
-2. 調整各項設定並在右側 **1:1 手錶模擬器** 即時確認效果。
-3. 點擊 **Copy Route String** 複製編碼後的 Google Polyline 字串。
-
-> [!TIP]
-> 如果沒有現成的 `.gpx` 檔、想自行繪製路線或 GPS 圖案，可以先至 [gpx.studio](https://gpx.studio/app) 繪製並下載 `.gpx` 檔案，再匯入網頁路線工作站進行轉換。
-
-### 步驟 2：編譯手錶應用程式
+### 編譯手錶應用程式（`.prg` / `.iq`）
 
 前置需求：**Garmin Connect IQ SDK** 與 **Java**（`scripts/build.sh` 會自動偵測本地 SDK，若無 `developer_key.der` 也會自動產生）。
 
@@ -134,16 +144,10 @@ make all        # 同時編譯 .prg 與 .iq
 > [!TIP]
 > 在安裝 Monkey C 擴充套件的 VS Code 中，可按 `Cmd + Shift + B` 執行建置任務，或按 `F5` 啟動 Connect IQ Simulator 進行離線模擬測試。
 
-### 步驟 3：安裝至 Garmin 手錶
+### 手動安裝至手錶
 
-- **USB 側載（`.prg`）**：連接手錶（macOS 建議使用 [OpenMTP](https://openmtp.ganeshrp.com/)），將 `bin/hekimkoo.prg` 複製到手錶 `/GARMIN/APPS/` 資料夾後安全退出。
-- **Store 無線安裝（`.iq`）**：將 `bin/hekimkoo.iq` 上傳至 [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard)，即可透過手機 **Connect IQ Store** App 藍牙無線安裝。
-
-### 步驟 4：加入資料欄位與設定參數
-
-1. 在手錶上：**運動模式** ➔ **設定** ➔ **資料畫面** ➔ 選擇 **單一欄位（全螢幕）** ➔ **自訂資料欄位** ➔ **He-Kim-Koo (Route Field)**。
-2. 在手機 **Garmin Connect** App：**手錶** ➔ **活動、應用程式與更多** ➔ **資料欄位** ➔ **He-Kim-Koo (Route Field)** ➔ **設定**。
-3. 將複製的字串貼入 **路線字串 (Polyline)**，依需求調整顯示範圍（`50`–`1000` m）、方向、轉彎提示或震動後點擊**儲存**。
+- **USB 側載（`.prg`）：** 連接手錶（macOS 建議使用 [OpenMTP](https://openmtp.ganeshrp.com/)），將 `bin/hekimkoo.prg` 複製到手錶 `/GARMIN/APPS/` 資料夾後安全退出。
+- **Store 無線安裝（`.iq`）：** 將 `bin/hekimkoo.iq` 上傳至 [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard)，即可透過手機 **Connect IQ Store** App 藍牙無線安裝。
 
 ## 支援錶款
 

@@ -24,30 +24,18 @@
 
 ## Overview
 
-**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Just like fireflies illuminating a dark trail at night, this custom Garmin Connect IQ Data Field brings a **bioluminescent breadcrumb navigation** experience to **round AMOLED Garmin watches** for outdoor activities (Run, Bike, Hike).
+**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
 
-Designed for **100% offline, zero-network** operation, Hé-Kim-Koo lets you run GPS art and custom routes without maps or cellular connectivity. Routes are compressed into ultra-compact **Google Encoded Polyline** strings in the web companion and pasted into Garmin Connect App Settings. On the watch, the track decodes into a flat integer microdegree array (< 1 KB heap memory) and renders with smooth heading-up projection, turn cue guidance, milestone sparks, and real-time off-course alerts.
+> [!IMPORTANT]
+> **Web Companion Required:** The watch Data Field cannot read `.gpx` files directly. Before using it on your watch, convert your GPX route into a compact **Route String** (Google Encoded Polyline) using the free **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**, then paste it into Garmin Connect App Settings.
 
 > [!WARNING]
 > **For Recreational Urban GPS Art Only — Not for Mountaineering or Serious Outdoor Navigation.**
 > Because GPX tracks undergo point simplification/compression to fit watch memory limits and the Data Field renders **without any base map, streets, terrain, or elevation contours**, it is **not suitable for mountain hiking, backcountry trails, or safety-critical navigation**. It is intended for casual city GPX drawing and recreational park/street runs or rides. Always stay aware of your surroundings and use dedicated mapping tools when needed.
 
-```mermaid
-flowchart LR
-    subgraph Sources["Route Sources"]
-        P["Preset GPX Library"]
-        U["Custom .gpx / .txt"]
-        L["Existing Polyline"]
-    end
-
-    WEB["Web Companion<br/>Corner-Preserving RDP · Watch Simulator"]
-    GCM["Garmin Connect App<br/>Paste Route String in Settings"]
-    WATCH["Garmin Watch Data Field<br/>Microdegree Array · Heading-Up HUD"]
-
-    Sources --> WEB
-    WEB -->|"Encoded Polyline<br/>(≤ 2048 chars)"| GCM
-    GCM -->|"Bluetooth Sync"| WATCH
-```
+<div align="center">
+  <img src="store-assets/workflow-en.svg" width="520" alt="Hé-Kim-Koo Workflow: 1. Web Route Companion 2. Garmin Connect App 3. Garmin Watch Offline Navigation" />
+</div>
 
 > [!NOTE]
 > Supports **24 round AMOLED Garmin watches** (Connect IQ 3.2.0+) and requires only the `Positioning` permission. No route data ever leaves your browser or watch.
@@ -72,7 +60,7 @@ flowchart LR
 
 </div>
 
-### Web Route Companion (Mobile-First & Desktop)
+### Web Route Companion
 
 <div align="center">
 
@@ -103,25 +91,46 @@ flowchart LR
 - **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays (10⁻⁵ deg) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
 - **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch HUD.
 
-## Getting Started
+## How to Use
 
-### Step 1: Generate a Route String (`web/`)
+### Step 1: Install the Data Field
 
-Use the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)** online or run it locally:
+Install **He-Kim-Koo (Route Field)** onto your watch from the **Garmin Connect IQ Store** (or see [Build from Source](#build-from-source) below to build and sideload manually).
+
+### Step 2: Generate a Route String
+
+Open the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**:
+
+1. Choose a **Preset** route (you can also download its original `.gpx`), **Upload** your own `.gpx` / `.txt` file, or paste an existing **Polyline** string.
+2. Choose **Forward** or **Reverse** direction and preview the route live on the **1:1 watch simulator**.
+3. Click **Copy Garmin Route Code** to copy the encoded Google Polyline string.
+
+> [!TIP]
+> Don't have a `.gpx` file yet and want to draw your own route or GPS art? You can design and export a `.gpx` file on [gpx.studio](https://gpx.studio/app), then upload it to the Web Route Companion.
+
+### Step 3: Add the Data Field & Paste Settings
+
+1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
+2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **He-Kim-Koo (Route Field)** ➔ **Settings**.
+3. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
+
+### How It Works & App Settings
+
+- **Auto-Preview & Live Navigation:** When your distance to the track is `> 250 m` (or while waiting for GPS), the watch shows a **Full-Route Preview** with a scale bar and start-direction arrow (off-course alerts are suppressed). Once within `250 m`, it automatically switches to heading-up **Live Navigation**.
+- **Off-Course Alert:** Stepping off the route triggers an `OFF COURSE` warning (and optional vibration) until you return to the track.
+- **Free Walk Mode:** Leave **Route String** empty in settings to record a live glowing breadcrumb trail without a preset route.
+- **Customizable Settings:** Configure **Map Range** (`50`–`1000` m), **Route Direction** (Forward / Reverse), **Directional Chevrons**, **Turn Cues**, and **Haptic Vibration** directly in Garmin Connect.
+
+## Build from Source
+
+### Web Route Companion (`web/`)
 
 ```bash
 make web
 # or: cd web && npm install && npm run dev
 ```
 
-1. Choose a **Preset** route (or download its original `.gpx`), **Upload** your own `.gpx` / `.txt` file, or **Preview** an existing Polyline string.
-2. Adjust settings and preview live on the **1:1 watch simulator**.
-3. Click **Copy Route String** to copy the encoded Google Polyline.
-
-> [!TIP]
-> Don't have a `.gpx` file yet and want to draw your own route or GPS art? You can design and export a `.gpx` file on [gpx.studio](https://gpx.studio/app), then upload it to the Web Route Companion.
-
-### Step 2: Build the Watch App
+### Watch App (`.prg` / `.iq`)
 
 Prerequisites: **Garmin Connect IQ SDK** and **Java** (`scripts/build.sh` auto-detects your local SDK and generates `developer_key.der` if missing).
 
@@ -134,16 +143,10 @@ make all        # Build both .prg and .iq
 > [!TIP]
 > In VS Code with the Monkey C extension, press `Cmd + Shift + B` to run build tasks or `F5` to launch the Connect IQ Simulator for offline testing.
 
-### Step 3: Install onto Your Garmin Watch
+### Manual Installation
 
-- **USB Sideload (`.prg`)**: Connect your watch (on macOS use [OpenMTP](https://openmtp.ganeshrp.com/) for MTP), copy `bin/hekimkoo.prg` into `/GARMIN/APPS/`, and safely eject.
-- **Wireless Beta / Release (`.iq`)**: Upload `bin/hekimkoo.iq` to the [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard) and install via the **Connect IQ Store** phone app.
-
-### Step 4: Add the Data Field & Configure Settings
-
-1. On your watch: **Activity** ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
-2. In the **Garmin Connect** mobile app: **Watch** ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **He-Kim-Koo (Route Field)** ➔ **Settings**.
-3. Paste your polyline into **Route String**, tune range (`50`–`1000` m), direction, chevrons, turn cues, or haptics, and tap **Save**.
+- **USB Sideload (`.prg`):** Connect your watch (on macOS use [OpenMTP](https://openmtp.ganeshrp.com/) for MTP), copy `bin/hekimkoo.prg` into `/GARMIN/APPS/`, and safely eject.
+- **Wireless Beta / Release (`.iq`):** Upload `bin/hekimkoo.iq` to the [Garmin Connect IQ Developer Dashboard](https://apps.garmin.com/developer/dashboard) and install via the **Connect IQ Store** phone app.
 
 ## Supported Devices
 
