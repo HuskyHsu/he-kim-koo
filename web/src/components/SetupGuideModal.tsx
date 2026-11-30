@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Upload, ArrowLeftRight, Smartphone, Watch } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface SetupGuideModalProps {
   open: boolean;
@@ -7,6 +8,8 @@ interface SetupGuideModalProps {
 }
 
 export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose }) => {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -34,16 +37,16 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
             <h2 id="setup-guide-title" className="text-[15px] font-semibold text-slate-900">
-              Send Routes to Your Watch
+              {t.setupGuide.title}
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Hé-Kim-Koo Connect IQ DataField
+              {t.setupGuide.subtitle}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close setup guide"
+            aria-label={t.setupGuide.closeAriaLabel}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-4 w-4" />
@@ -58,10 +61,12 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
             </div>
             <div>
               <h3 className="text-[13px] font-semibold text-slate-900">
-                1. Import a GPX file
+                {t.setupGuide.step1Title}
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Drop any <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-700">.gpx</code> track. It is automatically simplified to 100–150 points while keeping sharp corners intact.
+                {t.setupGuide.step1DescPrefix}
+                <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-700">.gpx</code>
+                {t.setupGuide.step1DescSuffix}
               </p>
             </div>
           </div>
@@ -72,11 +77,12 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
             </div>
             <div>
               <h3 className="text-[13px] font-semibold text-slate-900">
-                2. Check route &amp; direction
+                {t.setupGuide.step2Title}
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Inspect the route on the map and switch to{' '}
-                <span className="font-medium text-slate-700">Reverse</span> if you prefer running backwards.
+                {t.setupGuide.step2DescPrefix}
+                <span className="font-medium text-slate-700">{t.setupGuide.step2DescHighlight}</span>
+                {t.setupGuide.step2DescSuffix}
               </p>
             </div>
           </div>
@@ -87,13 +93,13 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="text-[13px] font-semibold text-slate-900">
-                3. Paste into Garmin Connect IQ
+                {t.setupGuide.step3Title}
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Copy the Route Code, then open Garmin Connect IQ:
+                {t.setupGuide.step3Desc}
               </p>
               <div className="mt-2 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed font-medium text-slate-700">
-                My Device → My Data Fields → He-Kim-Koo → Settings → Route String
+                {t.setupGuide.step3Path}
               </div>
             </div>
           </div>
@@ -104,10 +110,10 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
             </div>
             <div>
               <h3 className="text-[13px] font-semibold text-slate-900">
-                4. Save &amp; run
+                {t.setupGuide.step4Title}
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Save to sync over Bluetooth, then launch your Run or Walk activity with the DataField enabled.
+                {t.setupGuide.step4Desc}
               </p>
             </div>
           </div>
@@ -120,7 +126,7 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
             onClick={onClose}
             className="h-10 w-full rounded-xl bg-[#122C64] text-sm font-medium text-white transition-colors hover:bg-[#0d214d] sm:ml-auto sm:block sm:w-auto sm:px-5"
           >
-            Got it
+            {t.setupGuide.gotIt}
           </button>
         </div>
       </div>

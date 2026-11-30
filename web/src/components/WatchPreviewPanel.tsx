@@ -18,6 +18,7 @@ import { WATCH_PROFILE_GROUPS } from '../data/watchProfiles';
 import { formatDistance } from '../lib/gpx-engine';
 import { WatchSimulatorEngine } from '../lib/watch-renderer';
 import { trackEvent } from '../lib/analytics';
+import { useI18n } from '../i18n';
 
 interface WatchPreviewPanelProps {
   activeProfile: WatchProfile;
@@ -38,51 +39,26 @@ const DIST_TO_START_PRESETS = [
   { label: '3km', value: 3000 },
 ] as const;
 
-interface DisplayToggleItem {
-  key: keyof Pick<
-    WatchSettings,
-    | 'showDirection'
-    | 'dimCompletedPath'
-    | 'showCornerAnchors'
-    | 'showTurnCue'
-    | 'showProgress'
-    | 'enableVibration'
-  >;
-  label: string;
-  hint: string;
-}
+type DisplayToggleKey = keyof Pick<
+  WatchSettings,
+  | 'showDirection'
+  | 'dimCompletedPath'
+  | 'showCornerAnchors'
+  | 'showTurnCue'
+  | 'showProgress'
+  | 'enableVibration'
+>;
 
-const DISPLAY_TOGGLES: DisplayToggleItem[] = [
-  {
-    key: 'showDirection',
-    label: 'Direction Chevrons',
-    hint: 'Arrows along the route',
-  },
-  {
-    key: 'dimCompletedPath',
-    label: 'Dim Completed Path',
-    hint: 'Fade already-run segments',
-  },
-  {
-    key: 'showCornerAnchors',
-    label: 'Corner Anchor Dots',
-    hint: 'Highlight sharp turns (>42°)',
-  },
-  {
-    key: 'showTurnCue',
-    label: 'Upcoming Turn Cue',
-    hint: 'Next turn direction at top',
-  },
-  {
-    key: 'showProgress',
-    label: 'Remaining & Progress %',
-    hint: 'Distance left & completion %',
-  },
-  {
-    key: 'enableVibration',
-    label: 'Haptic Vibration Alerts',
-    hint: 'Vibrate on drift or key turns',
-  },
+const MAP_TOGGLE_KEYS: DisplayToggleKey[] = [
+  'showDirection',
+  'dimCompletedPath',
+  'showCornerAnchors',
+];
+
+const DISPLAY_ALERT_TOGGLE_KEYS: DisplayToggleKey[] = [
+  'showTurnCue',
+  'showProgress',
+  'enableVibration',
 ];
 
 export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
@@ -95,6 +71,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
   debug,
   onChangeDebug,
 }) => {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<WatchSimulatorEngine | null>(null);
   const [controlTab, setControlTab] = useState<'display' | 'simulator'>('display');
@@ -167,6 +144,37 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
     engineRef.current?.setProgressRatio(ratio);
   };
 
+  const renderToggleRow = (key: DisplayToggleKey) => {
+    const checked = settings[key];
+    const item = t.watchPreview.toggles[key];
+    return (
+      <label
+        key={key}
+        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1.5 transition-colors hover:bg-slate-50"
+      >
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-slate-800">{item.label}</div>
+          <div className="text-[11px] text-slate-400">{item.hint}</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          onClick={() => onChangeSettings({ [key]: !checked })}
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+            checked ? 'bg-emerald-600' : 'bg-slate-200'
+          }`}
+        >
+          <span
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+              checked ? 'translate-x-4.5' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </label>
+    );
+  };
+
   const isMip = activeProfile.displayType === 'MIP';
   const watchPx = `${activeProfile.screenSize}px`;
 
@@ -191,7 +199,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
           <div className="relative flex items-center">
             <Watch className="pointer-events-none absolute left-2.5 h-4 w-4 text-slate-400" />
             <select
-              aria-label="Preview watch model"
+              aria-label={t.watchPreview.selectWatchAria}
               value={activeProfile.id}
               onChange={(e) => onSelectProfile(e.target.value)}
               className="h-9 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-8 pr-7 text-xs font-medium text-slate-800 shadow-2xs transition-colors hover:border-slate-300 focus:border-emerald-600 focus:outline-none"
@@ -204,7 +212,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                   {group.profiles.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
-                      {p.status === 'preview' ? ' (Preview)' : ''}
+                      {p.status === 'preview' ? t.watchPreview.previewSuffix : ''}
                     </option>
                   ))}
                 </optgroup>
@@ -232,7 +240,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
             </span>
             {activeProfile.status === 'preview' && (
               <span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700 ring-1 ring-amber-200/80">
-                Preview
+                {t.watchPreview.previewBadge}
               </span>
             )}
           </div>
@@ -262,7 +270,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
           {simState.isOffCourse && (
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200">
               <AlertTriangle className="h-3.5 w-3.5" />
-              <span>Off-Course Alert Active</span>
+              <span>{t.watchPreview.offCourseAlert}</span>
             </div>
           )}
         </div>
@@ -273,7 +281,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
             <button
               type="button"
               onClick={handleTogglePlay}
-              aria-label={simState.isPlaying ? 'Pause simulation' : 'Play simulation'}
+              aria-label={simState.isPlaying ? t.watchPreview.pauseAria : t.watchPreview.playAria}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#122C64] text-white transition-colors hover:bg-[#0d214d]"
             >
               {simState.isPlaying ? (
@@ -286,7 +294,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
             <button
               type="button"
               onClick={handleReset}
-              aria-label="Reset simulation"
+              aria-label={t.watchPreview.resetAria}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               <RotateCcw className="h-4 w-4" />
@@ -295,7 +303,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
             <div className="min-w-0 flex-1">
               <input
                 type="range"
-                aria-label="Simulation timeline"
+                aria-label={t.watchPreview.timelineAria}
                 min={0}
                 max={1000}
                 step={1}
@@ -308,7 +316,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                 <span>
                   {simState.totalMeters > 0
                     ? `${Math.round(simState.progressRatio * 100)}% · ${formatDistance(simState.totalMeters)}`
-                    : 'Free Walk'}
+                    : t.watchPreview.freeWalkLabel}
                 </span>
               </div>
             </div>
@@ -323,7 +331,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
           <div
             className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1"
             role="tablist"
-            aria-label="Watch preview controls"
+            aria-label={t.watchPreview.controlsAria}
           >
             <button
               type="button"
@@ -337,7 +345,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Display</span>
+              <span>{t.watchPreview.tabDisplay}</span>
             </button>
             <button
               type="button"
@@ -351,7 +359,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               }`}
             >
               <Wrench className="h-3.5 w-3.5" />
-              <span>Simulator</span>
+              <span>{t.watchPreview.tabSimulator}</span>
             </button>
           </div>
         </div>
@@ -361,81 +369,68 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
           {controlTab === 'display' ? (
             <div className="space-y-4">
               <p className="text-[11px] leading-relaxed text-slate-400">
-                Preview of Garmin Connect watch display options — does not affect the Route Code.
+                {t.watchPreview.displayHint}
               </p>
 
-              {/* Watch Map Range */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label
-                    htmlFor="watch-map-range"
-                    className="text-xs font-medium text-slate-700"
-                  >
-                    Map Range
-                  </label>
-                  <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
-                    {settings.mapRange}m
-                  </span>
+              {/* Group 1: Map */}
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                  {t.watchPreview.sectionMap}
                 </div>
-                <input
-                  id="watch-map-range"
-                  type="range"
-                  min={50}
-                  max={1000}
-                  step={25}
-                  value={settings.mapRange}
-                  onChange={(e) => onChangeSettings({ mapRange: Number(e.target.value) })}
-                  className="h-1.5 w-full cursor-pointer accent-emerald-600"
-                />
-                <div className="mt-2 flex items-center justify-end gap-1.5">
-                  {RANGE_PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => onChangeSettings({ mapRange: preset })}
-                      className={`rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors ${
-                        settings.mapRange === preset
-                          ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
+
+                {/* Watch Map Range */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      htmlFor="watch-map-range"
+                      className="text-xs font-medium text-slate-700"
                     >
-                      {preset}m
-                    </button>
-                  ))}
+                      {t.watchPreview.mapRange}
+                    </label>
+                    <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                      {settings.mapRange}m
+                    </span>
+                  </div>
+                  <input
+                    id="watch-map-range"
+                    type="range"
+                    min={50}
+                    max={1000}
+                    step={25}
+                    value={settings.mapRange}
+                    onChange={(e) => onChangeSettings({ mapRange: Number(e.target.value) })}
+                    className="h-1.5 w-full cursor-pointer accent-emerald-600"
+                  />
+                  <div className="mt-2 flex items-center justify-end gap-1.5">
+                    {RANGE_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => onChangeSettings({ mapRange: preset })}
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors ${
+                          settings.mapRange === preset
+                            ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {preset}m
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Map Toggles */}
+                <div className="space-y-1.5">
+                  {MAP_TOGGLE_KEYS.map(renderToggleRow)}
                 </div>
               </div>
 
-              {/* 6 Watch Display Toggles */}
+              {/* Group 2: Display & Alerts */}
               <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                {DISPLAY_TOGGLES.map((item) => {
-                  const checked = settings[item.key];
-                  return (
-                    <label
-                      key={item.key}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1 py-1.5 transition-colors hover:bg-slate-50"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-slate-800">{item.label}</div>
-                        <div className="text-[11px] text-slate-400">{item.hint}</div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={checked}
-                        onClick={() => onChangeSettings({ [item.key]: !checked })}
-                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                          checked ? 'bg-emerald-600' : 'bg-slate-200'
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                            checked ? 'translate-x-4.5' : 'translate-x-1'
-                          }`}
-                        />
-                      </button>
-                    </label>
-                  );
-                })}
+                <div className="mb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                  {t.watchPreview.sectionDisplayAlerts}
+                </div>
+                {DISPLAY_ALERT_TOGGLE_KEYS.map(renderToggleRow)}
               </div>
             </div>
           ) : (
@@ -443,7 +438,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               {/* Playback Speed */}
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-700">
-                  Playback Speed
+                  {t.watchPreview.playbackSpeed}
                 </label>
                 <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                   {SPEED_OPTIONS.map((spd) => (
@@ -469,7 +464,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                   htmlFor="sim-layout-select"
                   className="mb-1.5 block text-xs font-medium text-slate-700"
                 >
-                  DataField Layout
+                  {t.watchPreview.dataFieldLayout}
                 </label>
                 <select
                   id="sim-layout-select"
@@ -479,7 +474,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                 >
                   {activeProfile.layouts.map((layout) => (
                     <option key={layout.height} value={layout.height}>
-                      {layout.label}
+                      {t.watchPreview.formatLayoutLabel(layout.label)}
                     </option>
                   ))}
                 </select>
@@ -492,7 +487,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                     htmlFor="sim-heading-trim"
                     className="text-xs font-medium text-slate-700"
                   >
-                    Heading Trim
+                    {t.watchPreview.headingTrim}
                   </label>
                   <span className="font-mono text-xs font-medium text-slate-800 tabular-nums">
                     {debug.headingOffsetDeg}°
@@ -517,7 +512,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                     htmlFor="sim-dist-start"
                     className="text-xs font-medium text-slate-700"
                   >
-                    Distance to Start
+                    {t.watchPreview.distanceToStart}
                   </label>
                   <div className="flex items-center gap-1">
                     {DIST_TO_START_PRESETS.map((preset) => (
@@ -566,8 +561,8 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                   <AlertTriangle className="h-3.5 w-3.5" />
                   <span>
                     {debug.deviateMeters > 0
-                      ? 'Off-Course Drift (+45m) Active'
-                      : 'Simulate Off-Course (+45m)'}
+                      ? t.watchPreview.offCourseActive
+                      : t.watchPreview.offCourseSimulate}
                   </span>
                 </button>
               </div>

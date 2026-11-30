@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, ChevronDown, Code2, Copy } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
+import { useI18n } from '../i18n';
 
 interface StepExportProps {
   routeCode: string;
@@ -19,6 +20,7 @@ export const StepExport: React.FC<StepExportProps> = ({
   onCopy,
   copied,
 }) => {
+  const { t } = useI18n();
   const [showRaw, setShowRaw] = useState(false);
   const hasCode = !isNoRoute && routeCode.length > 0;
 
@@ -31,12 +33,12 @@ export const StepExport: React.FC<StepExportProps> = ({
             3
           </span>
           <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-            Send to Watch
+            {t.stepExport.title}
           </h2>
         </div>
         {hasCode && (
           <span className="text-[11px] font-medium text-slate-400 tabular-nums">
-            {routeCode.length} chars · {direction === 1 ? 'Reversed' : 'Forward'}
+            {t.stepExport.metaSummary(routeCode.length, direction === 1)}
           </span>
         )}
       </div>
@@ -57,13 +59,13 @@ export const StepExport: React.FC<StepExportProps> = ({
         {copied ? (
           <>
             <Check className="h-4 w-4" />
-            <span>Copied to Clipboard!</span>
+            <span>{t.stepExport.copiedToClipboard}</span>
           </>
         ) : (
           <>
             <Copy className="h-4 w-4" />
             <span>
-              {isNoRoute ? 'No Route Code Needed (Free Walk)' : 'Copy Garmin Route Code'}
+              {isNoRoute ? t.stepExport.noCodeNeeded : t.stepExport.copyRouteCode}
             </span>
           </>
         )}
@@ -72,9 +74,13 @@ export const StepExport: React.FC<StepExportProps> = ({
       {/* Concise 1-line Garmin Connect hint */}
       <p className="text-left text-xs text-slate-500 lg:mt-3 lg:text-center">
         {isNoRoute ? (
-          <>Leave <span className="font-medium text-slate-700">Route String</span> empty in Garmin Connect for Free Walk mode.</>
+          <>
+            {t.stepExport.freeWalkHintPrefix}
+            <span className="font-medium text-slate-700">{t.stepExport.freeWalkHintField}</span>
+            {t.stepExport.freeWalkHintSuffix}
+          </>
         ) : (
-          <>Garmin Connect → He-Kim-Koo → Settings → Route String</>
+          <>{t.stepExport.connectPathHint}</>
         )}
       </p>
 
@@ -93,7 +99,7 @@ export const StepExport: React.FC<StepExportProps> = ({
           >
             <span className="flex items-center gap-1.5">
               <Code2 className="h-3.5 w-3.5 text-slate-400" />
-              <span>View raw code ({pointCount} pts)</span>
+              <span>{t.stepExport.viewRawCode(pointCount)}</span>
             </span>
             <ChevronDown
               className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${

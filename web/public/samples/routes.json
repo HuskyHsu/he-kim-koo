@@ -1,0 +1,30 @@
+[
+  {
+    "id": "taipei-dino",
+    "gpxUrl": "samples/taipei-dino.gpx",
+    "translations": {
+      "en": {
+        "name": "Taipei Dino",
+        "description": "Classic Taipei street-art dinosaur loop"
+      },
+      "zh-TW": {
+        "name": "台北恐龍",
+        "description": "經典台北街頭塗鴉恐龍環狀路線"
+      }
+    }
+  },
+  {
+    "id": "no-route",
+    "isNoRoute": true,
+    "translations": {
+      "en": {
+        "name": "No Route (Free Walk)",
+        "description": "Record your live breadcrumb trail without a guide route"
+      },
+      "zh-TW": {
+        "name": "無路線（自由步行）",
+        "description": "不載入導引路線，即時記錄您的 GPS 麵包屑軌跡"
+      }
+    }
+  }
+]

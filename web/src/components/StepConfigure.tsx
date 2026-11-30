@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, ArrowLeftRight } from 'lucide-react';
 import type { WatchSettings } from '../types/route';
+import { useI18n } from '../i18n';
 
 interface StepConfigureProps {
   settings: WatchSettings;
@@ -13,6 +14,8 @@ export const StepConfigure: React.FC<StepConfigureProps> = ({
   onChange,
   disabled = false,
 }) => {
+  const { t } = useI18n();
+
   return (
     <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       {/* Step Header */}
@@ -22,10 +25,10 @@ export const StepConfigure: React.FC<StepConfigureProps> = ({
             2
           </span>
           <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-            Route Direction
+            {t.stepConfigure.title}
           </h2>
         </div>
-        <span className="text-[11px] text-slate-400">Baked into Route Code</span>
+        <span className="text-[11px] text-slate-400">{t.stepConfigure.subtitle}</span>
       </div>
 
       {/* Direction Segmented Control */}
@@ -34,7 +37,7 @@ export const StepConfigure: React.FC<StepConfigureProps> = ({
           disabled ? 'pointer-events-none opacity-50' : ''
         }`}
         role="radiogroup"
-        aria-label="Route Direction"
+        aria-label={t.stepConfigure.ariaLabel}
       >
         <button
           type="button"
@@ -49,9 +52,9 @@ export const StepConfigure: React.FC<StepConfigureProps> = ({
         >
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
             <ArrowRight className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Forward</span>
+            <span>{t.stepConfigure.forward}</span>
           </span>
-          <span className="mt-0.5 text-[11px] text-slate-400">Start → End</span>
+          <span className="mt-0.5 text-[11px] text-slate-400">{t.stepConfigure.forwardHint}</span>
         </button>
 
         <button
@@ -67,9 +70,9 @@ export const StepConfigure: React.FC<StepConfigureProps> = ({
         >
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
             <ArrowLeftRight className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Reverse</span>
+            <span>{t.stepConfigure.reverse}</span>
           </span>
-          <span className="mt-0.5 text-[11px] text-slate-400">End → Start</span>
+          <span className="mt-0.5 text-[11px] text-slate-400">{t.stepConfigure.reverseHint}</span>
         </button>
       </div>
     </section>

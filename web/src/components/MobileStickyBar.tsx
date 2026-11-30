@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, Copy } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface MobileStickyBarProps {
   onCopy: () => void;
@@ -12,6 +13,8 @@ export const MobileStickyBar: React.FC<MobileStickyBarProps> = ({
   copied,
   hasRouteCode,
 }) => {
+  const { t } = useI18n();
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/92 backdrop-blur-md lg:hidden">
       <div className="mx-auto flex max-w-2xl items-center px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
@@ -31,12 +34,12 @@ export const MobileStickyBar: React.FC<MobileStickyBarProps> = ({
           {copied ? (
             <>
               <Check className="h-4 w-4" />
-              <span>Copied Route Code!</span>
+              <span>{t.mobileSticky.copied}</span>
             </>
           ) : (
             <>
               <Copy className="h-4 w-4" />
-              <span>Copy Garmin Route Code</span>
+              <span>{t.mobileSticky.copy}</span>
             </>
           )}
         </button>

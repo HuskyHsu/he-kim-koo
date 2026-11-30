@@ -8,7 +8,11 @@ import {
   type WatchSettings,
 } from './types/route';
 import { DEFAULT_WATCH_PROFILE, getWatchProfileById } from './data/watchProfiles';
-import { SAMPLE_ROUTES } from './data/sampleRoutes';
+import {
+  fetchSampleGpx,
+  fetchSampleRoutes,
+  type SampleRoute,
+} from './data/sampleRoutes';
 import {
   calcTotalDistanceMeters,
   decodeGooglePolyline,
@@ -19,6 +23,7 @@ import {
 } from './lib/gpx-engine';
 import { Header } from './components/Header';
 import { trackEvent } from './lib/analytics';
+import { useI18n } from './i18n';
 import { StepImport } from './components/StepImport';
 import { StepConfigure } from './components/StepConfigure';
 import { StepExport } from './components/StepExport';
@@ -27,12 +32,14 @@ import { WatchPreviewPanel } from './components/WatchPreviewPanel';
 import { SetupGuideModal } from './components/SetupGuideModal';
 import { MobileStickyBar } from './components/MobileStickyBar';
 
-function buildRouteFromSample(sampleId: string, maxPoints: number): RouteData {
-  const sample = SAMPLE_ROUTES.find((s) => s.id === sampleId) ?? SAMPLE_ROUTES[0];
-  if (sample.isNoRoute || !sample.gpx) {
+async function buildRouteFromSample(
+  sample: SampleRoute,
+  maxPoints: number,
+): Promise<RouteData> {
+  if (sample.isNoRoute || !sample.gpxUrl) {
     return {
       id: `sample-${sample.id}`,
-      name: sample.name,
+      name: sample.translations.en.name,
       source: 'none',
       isNoRoute: true,
       origPoints: [],
@@ -40,11 +47,12 @@ function buildRouteFromSample(sampleId: string, maxPoints: number): RouteData {
       distanceMeters: 0,
     };
   }
-  const origPoints = parseGpx(sample.gpx);
+  const gpx = await fetchSampleGpx(sample);
+  const origPoints = parseGpx(gpx);
   const simpPoints = smartSimplifyRoute(origPoints, 100, maxPoints);
   return {
     id: `sample-${sample.id}`,
-    name: sample.name,
+    name: sample.translations.en.name,
     source: 'sample',
     origPoints,
     simpPoints,
@@ -53,15 +61,15 @@ function buildRouteFromSample(sampleId: string, maxPoints: number): RouteData {
 }
 
 export function App() {
+  const { t } = useI18n();
   const [activeProfileId, setActiveProfileId] = useState<string>(DEFAULT_WATCH_PROFILE.id);
   const activeProfile = useMemo(
     () => getWatchProfileById(activeProfileId),
     [activeProfileId],
   );
 
-  const [route, setRoute] = useState<RouteData>(() =>
-    buildRouteFromSample('taipei-dino', DEFAULT_WATCH_PROFILE.maxPoints),
-  );
+  const [sampleRoutes, setSampleRoutes] = useState<SampleRoute[]>([]);
+  const [route, setRoute] = useState<RouteData | null>(null);
   const [settings, setSettings] = useState<WatchSettings>(DEFAULT_WATCH_SETTINGS);
   const [simDebug, setSimDebug] = useState<SimDebugOptions>(DEFAULT_SIM_DEBUG);
   const [activeTab, setActiveTab] = useState<'map' | 'watch'>('map');
@@ -106,13 +114,47 @@ export function App() {
     setSimDebug((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  // Fetch sample routes manifest & default sample GPX on mount
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const routes = await fetchSampleRoutes();
+        if (cancelled) return;
+        setSampleRoutes(routes);
+        const initialSample = routes.find((s) => s.id === 'taipei-dino') ?? routes[0];
+        if (initialSample) {
+          const initialRoute = await buildRouteFromSample(
+            initialSample,
+            DEFAULT_WATCH_PROFILE.maxPoints,
+          );
+          if (!cancelled) {
+            setRoute(initialRoute);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load sample routes:', err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleSelectSample = useCallback(
-    (sampleId: string) => {
-      setImportError(null);
-      setRoute(buildRouteFromSample(sampleId, activeProfile.maxPoints));
-      trackEvent('select_sample_route', { sample_id: sampleId });
+    async (sampleId: string) => {
+      const sample = sampleRoutes.find((s) => s.id === sampleId);
+      if (!sample) return;
+      try {
+        setImportError(null);
+        const nextRoute = await buildRouteFromSample(sample, activeProfile.maxPoints);
+        setRoute(nextRoute);
+        trackEvent('select_sample_route', { sample_id: sampleId });
+      } catch {
+        setImportError(t.app.errors.readFailed);
+      }
     },
-    [activeProfile.maxPoints],
+    [sampleRoutes, activeProfile.maxPoints, t],
   );
 
   const handleImportPolyline = useCallback(
@@ -120,7 +162,7 @@ export function App() {
       try {
         const decoded = decodeGooglePolyline(encoded.trim());
         if (decoded.length < 2) {
-          setImportError('Could not decode a valid route from that polyline string.');
+          setImportError(t.app.errors.invalidPolylineDecode);
           return;
         }
         const simpPoints =
@@ -130,7 +172,7 @@ export function App() {
         setImportError(null);
         setRoute({
           id: `polyline-${Date.now()}`,
-          name: 'Pasted Polyline',
+          name: t.app.pastedPolylineName,
           source: 'polyline',
           origPoints: decoded,
           simpPoints,
@@ -138,10 +180,10 @@ export function App() {
         });
         trackEvent('import_polyline', { point_count: simpPoints.length });
       } catch {
-        setImportError('Invalid polyline string. Please check the text and try again.');
+        setImportError(t.app.errors.invalidPolylineText);
       }
     },
-    [activeProfile.maxPoints],
+    [activeProfile.maxPoints, t],
   );
 
   const handleImportFile = useCallback(
@@ -151,17 +193,17 @@ export function App() {
         const text = typeof reader.result === 'string' ? reader.result : '';
         const trimmed = text.trim();
         if (!trimmed) {
-          setImportError('The selected file is empty.');
+          setImportError(t.app.errors.emptyFile);
           return;
         }
 
-        const baseName = file.name.replace(/\.(gpx|xml|txt)$/i, '') || 'Imported Route';
+        const baseName = file.name.replace(/\.(gpx|xml|txt)$/i, '') || t.app.importedRouteName;
         const looksLikeGpx = /<(?:gpx|trkpt|rtept)\b/i.test(trimmed);
 
         if (looksLikeGpx) {
           const origPoints = parseGpx(trimmed);
           if (origPoints.length < 2) {
-            setImportError('No track points found in this GPX file.');
+            setImportError(t.app.errors.noTrackPoints);
             return;
           }
           const simpPoints = smartSimplifyRoute(origPoints, 100, activeProfile.maxPoints);
@@ -178,9 +220,7 @@ export function App() {
         } else {
           const decoded = decodeGooglePolyline(trimmed);
           if (decoded.length < 2) {
-            setImportError(
-              'Unsupported file format. Please drop a .gpx file or an encoded polyline .txt file.',
-            );
+            setImportError(t.app.errors.unsupportedFormat);
             return;
           }
           const simpPoints =
@@ -200,11 +240,11 @@ export function App() {
         }
       };
       reader.onerror = () => {
-        setImportError('Failed to read the file. Please try again.');
+        setImportError(t.app.errors.readFailed);
       };
       reader.readAsText(file);
     },
-    [activeProfile.maxPoints],
+    [activeProfile.maxPoints, t],
   );
 
   const handleCopyRouteCode = useCallback(
@@ -232,10 +272,10 @@ export function App() {
         if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
       } catch {
-        setImportError('Could not copy automatically. Open "View raw code" to copy manually.');
+        setImportError(t.app.errors.copyFailed);
       }
     },
-    [routeCode, settings.routeDirection],
+    [routeCode, settings.routeDirection, t],
   );
 
   // Full-window drag & drop support
@@ -302,6 +342,7 @@ export function App() {
             <div className="order-1 shrink-0">
               <StepImport
                 route={route}
+                sampleRoutes={sampleRoutes}
                 error={importError}
                 onImportFile={handleImportFile}
                 onImportPolyline={handleImportPolyline}
@@ -315,7 +356,7 @@ export function App() {
               <StepConfigure
                 settings={settings}
                 onChange={handleUpdateSettings}
-                disabled={route.isNoRoute}
+                disabled={!route || route.isNoRoute}
               />
             </div>
 
@@ -323,7 +364,7 @@ export function App() {
             <div className="order-4 shrink-0">
               <StepExport
                 routeCode={routeCode}
-                isNoRoute={route.isNoRoute}
+                isNoRoute={route?.isNoRoute}
                 pointCount={orderedSimpPoints.length}
                 direction={settings.routeDirection}
                 onCopy={() => handleCopyRouteCode('desktop')}
@@ -334,7 +375,7 @@ export function App() {
 
           {/* Right Visual Stage (fixed height & position on desktop, never scrolls with left column) */}
           <section
-            aria-label="Route visualization"
+            aria-label={t.app.routeVisualizationAria}
             className="order-2 flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:h-full lg:min-h-0 lg:min-w-0 lg:flex-1"
           >
             {/* Segmented Tab Switcher */}
@@ -342,7 +383,7 @@ export function App() {
               <div
                 className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1"
                 role="tablist"
-                aria-label="Preview mode"
+                aria-label={t.app.previewModeAria}
               >
                 <button
                   type="button"
@@ -359,7 +400,7 @@ export function App() {
                   }`}
                 >
                   <MapIcon className="h-4 w-4 text-emerald-600" />
-                  <span>Route Map</span>
+                  <span>{t.app.tabMap}</span>
                 </button>
                 <button
                   type="button"
@@ -376,14 +417,14 @@ export function App() {
                   }`}
                 >
                   <Watch className="h-4 w-4 text-[#122C64]" />
-                  <span>Watch Preview</span>
+                  <span>{t.app.tabWatch}</span>
                 </button>
               </div>
 
               <div className="hidden text-xs text-slate-400 sm:block">
                 {activeTab === 'map'
-                  ? 'Inspect simplified track on real streets'
-                  : `${activeProfile.name} simulator`}
+                  ? t.app.mapSubtitle
+                  : t.app.watchSubtitle(activeProfile.name)}
               </div>
             </div>
 
@@ -402,7 +443,7 @@ export function App() {
                   activeProfile={activeProfile}
                   onSelectProfile={handleSelectProfile}
                   orderedPoints={orderedSimpPoints}
-                  isNoRoute={route.isNoRoute}
+                  isNoRoute={route?.isNoRoute}
                   settings={settings}
                   onChangeSettings={handleUpdateSettings}
                   debug={simDebug}
@@ -430,10 +471,10 @@ export function App() {
               <FileUp className="h-6 w-6" />
             </div>
             <p className="mt-3 text-base font-semibold text-slate-900">
-              Drop your GPX file to load
+              {t.app.dropTitle}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Supports .gpx tracks and .txt encoded polylines
+              {t.app.dropSubtitle}
             </p>
           </div>
         </div>

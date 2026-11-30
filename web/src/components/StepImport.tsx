@@ -6,7 +6,6 @@ import {
   ExternalLink,
   FileUp,
   Footprints,
-  MapPin,
   Search,
   Sparkles,
   Type,
@@ -14,9 +13,11 @@ import {
 import type { RouteData } from '../types/route';
 import { formatDistance } from '../lib/gpx-engine';
 import { trackEvent } from '../lib/analytics';
+import { useI18n } from '../i18n';
 import {
-  SAMPLE_ROUTES,
   downloadSampleGpx,
+  getLocalizedSampleRoute,
+  getSampleDistanceMeters,
   type SampleRoute,
 } from '../data/sampleRoutes';
 
@@ -24,6 +25,7 @@ type ImportSourceTab = 'presets' | 'upload' | 'polyline';
 
 interface StepImportProps {
   route: RouteData | null;
+  sampleRoutes: SampleRoute[];
   error: string | null;
   onImportFile: (file: File) => void;
   onImportPolyline: (encoded: string) => void;
@@ -33,13 +35,15 @@ interface StepImportProps {
 
 export const StepImport: React.FC<StepImportProps> = ({
   route,
+  sampleRoutes,
   error,
   onImportFile,
   onImportPolyline,
   onSelectSample,
   onClearError,
 }) => {
-  const [expanded, setExpanded] = useState(!route);
+  const { locale, t } = useI18n();
+  const [expanded, setExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<ImportSourceTab>(() => {
     if (route?.source === 'gpx') return 'upload';
     if (route?.source === 'polyline') return 'polyline';
@@ -50,20 +54,31 @@ export const StepImport: React.FC<StepImportProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const showCompact = Boolean(route) && !expanded;
-  const presetRoutes = SAMPLE_ROUTES.filter((s) => !s.isNoRoute);
+  const showCompact = !expanded;
+  const presetRoutes = sampleRoutes.filter((s) => !s.isNoRoute);
   const activeSample: SampleRoute | undefined =
     route?.source === 'sample'
-      ? SAMPLE_ROUTES.find((s) => `sample-${s.id}` === route.id && Boolean(s.gpx))
+      ? sampleRoutes.find((s) => `sample-${s.id}` === route.id && Boolean(s.gpxUrl))
       : undefined;
+
+  const getLocalizedSample = (sample: SampleRoute) =>
+    getLocalizedSampleRoute(sample, locale);
+
+  const matchedSample = route?.id.startsWith('sample-')
+    ? sampleRoutes.find((s) => `sample-${s.id}` === route.id)
+    : undefined;
+  const displayRouteName = matchedSample
+    ? getLocalizedSampleRoute(matchedSample, locale).name
+    : (route?.name ?? '');
 
   const normalizedQuery = sampleQuery.trim().toLowerCase();
   const filteredPresets = normalizedQuery
-    ? presetRoutes.filter(
-        (s) =>
-          s.name.toLowerCase().includes(normalizedQuery) ||
-          (s.region?.toLowerCase().includes(normalizedQuery) ?? false) ||
-          s.description.toLowerCase().includes(normalizedQuery)
+    ? presetRoutes.filter((s) =>
+        Object.values(s.translations).some(
+          (text) =>
+            text.name.toLowerCase().includes(normalizedQuery) ||
+            text.description.toLowerCase().includes(normalizedQuery),
+        ),
       )
     : presetRoutes;
 
@@ -125,7 +140,7 @@ export const StepImport: React.FC<StepImportProps> = ({
             1
           </span>
           <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-            Import Route
+            {t.stepImport.title}
           </h2>
         </div>
 
@@ -135,7 +150,7 @@ export const StepImport: React.FC<StepImportProps> = ({
             onClick={() => setExpanded((v) => !v)}
             className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
-            {expanded ? 'Done' : 'Change'}
+            {expanded ? t.stepImport.done : t.stepImport.change}
           </button>
         )}
       </div>
@@ -151,52 +166,56 @@ export const StepImport: React.FC<StepImportProps> = ({
       )}
 
       {/* Compact Loaded Summary */}
-      {showCompact && route ? (
-        <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold text-slate-900">
-                {route.name}
-              </span>
-              {route.isNoRoute ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  Free Walk
+      {showCompact ? (
+        route ? (
+          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-semibold text-slate-900">
+                  {displayRouteName}
                 </span>
-              ) : (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/70">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Ready
-                </span>
-              )}
+                {route.isNoRoute ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                    {t.stepImport.freeWalkBadge}
+                  </span>
+                ) : (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/70">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {t.stepImport.readyBadge}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-slate-500 tabular-nums">
+                {route.isNoRoute
+                  ? t.stepImport.freeWalkSummary
+                  : t.stepImport.pointsSummary(
+                      formatDistance(route.distanceMeters),
+                      route.simpPoints.length,
+                      route.origPoints.length,
+                    )}
+              </p>
             </div>
-            <p className="mt-1 text-xs text-slate-500 tabular-nums">
-              {route.isNoRoute
-                ? 'Live breadcrumb trail without a preset course'
-                : `${formatDistance(route.distanceMeters)} · ${route.simpPoints.length} pts${
-                    route.origPoints.length > route.simpPoints.length
-                      ? ` (from ${route.origPoints.length})`
-                      : ''
-                  }`}
-            </p>
+            {activeSample && (
+              <button
+                type="button"
+                onClick={() => void handleDownloadSample(activeSample)}
+                title={t.stepImport.downloadGpxTitle(activeSample.id)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>.gpx</span>
+              </button>
+            )}
           </div>
-          {activeSample && (
-            <button
-              type="button"
-              onClick={() => handleDownloadSample(activeSample)}
-              title={`Download ${activeSample.id}.gpx`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>.gpx</span>
-            </button>
-          )}
-        </div>
+        ) : (
+          <div className="mt-3.5 h-[62px] animate-pulse rounded-xl border border-slate-200/80 bg-slate-50/70" />
+        )
       ) : (
         <div className="mt-4 space-y-3.5">
           {/* 3-Source Segmented Tabs */}
           <div
             role="tablist"
-            aria-label="Route source"
+            aria-label={t.stepImport.routeSourceAria}
             className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
           >
             <button
@@ -215,7 +234,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                   activeTab === 'presets' ? 'text-emerald-600' : 'text-slate-400'
                 }`}
               />
-              <span>Presets</span>
+              <span>{t.stepImport.tabPresets}</span>
             </button>
 
             <button
@@ -234,7 +253,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                   activeTab === 'upload' ? 'text-emerald-600' : 'text-slate-400'
                 }`}
               />
-              <span>Upload GPX</span>
+              <span>{t.stepImport.tabUpload}</span>
             </button>
 
             <button
@@ -253,7 +272,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                   activeTab === 'polyline' ? 'text-emerald-600' : 'text-slate-400'
                 }`}
               />
-              <span>Polyline</span>
+              <span>{t.stepImport.tabPolyline}</span>
             </button>
           </div>
 
@@ -262,7 +281,7 @@ export const StepImport: React.FC<StepImportProps> = ({
             <div role="tabpanel" className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] text-slate-500">
-                  Built-in GPX art &amp; routes — load or download original{' '}
+                  {t.stepImport.presetsIntro}{' '}
                   <span className="font-mono text-slate-700">.gpx</span>
                 </p>
                 <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 tabular-nums">
@@ -277,7 +296,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                     type="text"
                     value={sampleQuery}
                     onChange={(e) => setSampleQuery(e.target.value)}
-                    placeholder="Filter routes by name or region..."
+                    placeholder={t.stepImport.searchPlaceholder}
                     className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -286,6 +305,8 @@ export const StepImport: React.FC<StepImportProps> = ({
               <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
                 {filteredPresets.map((sample) => {
                   const isActive = route?.id === `sample-${sample.id}`;
+                  const loc = getLocalizedSample(sample);
+                  const dist = getSampleDistanceMeters(sample);
                   return (
                     <div
                       key={sample.id}
@@ -307,34 +328,28 @@ export const StepImport: React.FC<StepImportProps> = ({
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="truncate text-xs font-semibold text-slate-800">
-                            {sample.name}
+                            {loc.name}
                           </span>
-                          {sample.region && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                              <MapPin className="h-2.5 w-2.5 text-slate-400" />
-                              {sample.region}
-                            </span>
-                          )}
-                          {sample.distanceLabel && (
+                          {dist !== undefined && (
                             <span className="text-[10px] font-medium text-slate-400 tabular-nums">
-                              {sample.distanceLabel}
+                              {formatDistance(dist)}
                             </span>
                           )}
                         </div>
                         <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                          {sample.description}
+                          {loc.description}
                         </p>
                       </div>
 
-                      {sample.gpx && (
+                      {sample.gpxUrl && (
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDownloadSample(sample);
+                            void handleDownloadSample(sample);
                           }}
-                          title={`Download ${sample.id}.gpx`}
-                          aria-label={`Download ${sample.name} GPX`}
+                          title={t.stepImport.downloadGpxTitle(sample.id)}
+                          aria-label={t.stepImport.downloadGpxAria(loc.name)}
                           className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 text-[11px] font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
                         >
                           <Download className="h-3.5 w-3.5" />
@@ -346,7 +361,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                 })}
                 {filteredPresets.length === 0 && (
                   <p className="py-4 text-center text-xs text-slate-400">
-                    No matching preset routes
+                    {t.stepImport.noMatchingPresets}
                   </p>
                 )}
               </div>
@@ -389,16 +404,19 @@ export const StepImport: React.FC<StepImportProps> = ({
                   <FileUp className="h-4 w-4" />
                 </div>
                 <p className="mt-2.5 text-xs font-medium text-slate-800">
-                  Drop a <span className="font-semibold">.gpx</span> or{' '}
-                  <span className="font-semibold">.txt</span> file, or click to browse
+                  {t.stepImport.dropPromptPrefix}
+                  <span className="font-semibold">.gpx</span>
+                  {t.stepImport.dropPromptOr}
+                  <span className="font-semibold">.txt</span>
+                  {t.stepImport.dropPromptSuffix}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Compresses your track to 100–150 watch points with sharp corners preserved
+                  {t.stepImport.dropHint}
                 </p>
               </div>
 
               <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-[11px] text-slate-600">
-                <span>No GPX file yet? Draw your own route or GPS art:</span>
+                <span>{t.stepImport.drawOwnRoutePrompt}</span>
                 <a
                   href="https://gpx.studio/app"
                   target="_blank"
@@ -416,14 +434,13 @@ export const StepImport: React.FC<StepImportProps> = ({
           {activeTab === 'polyline' && (
             <form role="tabpanel" onSubmit={handleLoadPolyline} className="space-y-2.5">
               <p className="text-[11px] text-slate-500">
-                Preview an existing encoded Google Polyline string on the map &amp; watch
-                simulator (decoded as-is).
+                {t.stepImport.polylineIntro}
               </p>
               <textarea
                 value={polylineInput}
                 onChange={(e) => setPolylineInput(e.target.value)}
                 rows={3}
-                placeholder="Paste an encoded Google Polyline string..."
+                placeholder={t.stepImport.polylinePlaceholder}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
               />
               <div className="flex justify-end">
@@ -433,7 +450,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#122C64] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#0d214d] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Compass className="h-3.5 w-3.5" />
-                  <span>Preview Polyline</span>
+                  <span>{t.stepImport.previewPolylineBtn}</span>
                 </button>
               </div>
             </form>
@@ -442,7 +459,7 @@ export const StepImport: React.FC<StepImportProps> = ({
           {/* Separate Mode Bar: Free Walk (No Route) */}
           <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
             <span className="text-[11px] text-slate-400">
-              No guide route needed?
+              {t.stepImport.noGuideNeeded}
             </span>
             <button
               type="button"
@@ -454,7 +471,7 @@ export const StepImport: React.FC<StepImportProps> = ({
               }`}
             >
               <Footprints className="h-3.5 w-3.5 text-slate-400" />
-              <span>Free Walk</span>
+              <span>{t.stepImport.freeWalkBtn}</span>
             </button>
           </div>
         </div>

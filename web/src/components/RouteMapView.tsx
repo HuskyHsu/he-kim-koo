@@ -4,6 +4,7 @@ import { LocateFixed, Minus, Plus, Footprints } from 'lucide-react';
 import type { RouteData } from '../types/route';
 import { buildRouteGeoJson } from '../lib/gpx-engine';
 import { trackEvent } from '../lib/analytics';
+import { useI18n } from '../i18n';
 
 interface RouteMapViewProps {
   route: RouteData | null;
@@ -206,6 +207,7 @@ function applyTrackTheme(
 }
 
 export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) => {
+  const { t } = useI18n();
   const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY?.trim() || undefined;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -520,7 +522,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
-            aria-label="Zoom in"
+            aria-label={t.routeMap.zoomInAria}
             className="flex h-9 w-9 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100"
           >
             <Plus className="h-4 w-4" />
@@ -529,7 +531,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
           <button
             type="button"
             onClick={() => mapRef.current?.zoomOut({ duration: 200 })}
-            aria-label="Zoom out"
+            aria-label={t.routeMap.zoomOutAria}
             className="flex h-9 w-9 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100"
           >
             <Minus className="h-4 w-4" />
@@ -540,8 +542,8 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
           <button
             type="button"
             onClick={() => fitToRoute(true)}
-            aria-label="Fit map to route"
-            title="Fit to route"
+            aria-label={t.routeMap.fitRouteAria}
+            title={t.routeMap.fitRouteTitle}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/95 text-slate-700 shadow-xs backdrop-blur-xs transition-colors hover:bg-slate-100"
           >
             <LocateFixed className="h-4 w-4" />
@@ -569,7 +571,8 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
               }`}
             />
             <span>
-              <span className="hidden sm:inline">Watch </span>Route
+              <span className="hidden sm:inline">{t.routeMap.legendWatchPrefix}</span>
+              {t.routeMap.legendRoute}
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
@@ -580,7 +583,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
                   : 'border-white bg-emerald-600 ring-1 ring-slate-200'
               }`}
             />
-            Start
+            {t.routeMap.legendStart}
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             <span
@@ -590,7 +593,7 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
                   : 'border-white bg-red-600 ring-1 ring-slate-200'
               }`}
             />
-            End
+            {t.routeMap.legendEnd}
           </span>
 
           <span
@@ -626,7 +629,8 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
               }`}
             />
             <span>
-              Compare<span className="hidden sm:inline"> Raw</span>
+              {t.routeMap.comparePrefix}
+              <span className="hidden sm:inline">{t.routeMap.compareSuffix}</span>
             </span>
           </button>
         </div>
@@ -640,12 +644,12 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
               <Footprints className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
-              Free Walk Mode
+              {t.routeMap.freeWalkTitle}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              No preset route is loaded. Your watch will record a live GPS breadcrumb trail as you
-              move — switch to <span className="font-medium text-slate-700">Watch Preview</span> to
-              test it.
+              {t.routeMap.freeWalkDescPrefix}
+              <span className="font-medium text-slate-700">{t.routeMap.freeWalkDescHighlight}</span>
+              {t.routeMap.freeWalkDescSuffix}
             </p>
           </div>
         </div>
