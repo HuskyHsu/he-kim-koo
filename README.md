@@ -31,7 +31,7 @@
 
 > [!WARNING]
 > **For Recreational Urban GPS Art Only — Not for Mountaineering or Serious Outdoor Navigation.**
-> Because GPX tracks undergo point simplification/compression to fit watch memory limits and the Data Field renders **without any base map, streets, terrain, or elevation contours**, it is **not suitable for mountain hiking, backcountry trails, or safety-critical navigation**. It is intended for casual city GPX drawing and recreational park/street runs or rides. Always stay aware of your surroundings and use dedicated mapping tools when needed.
+> Due to Garmin Data Field hardware and memory limits, every route is simplified to a maximum of **150 points** (≤ 2048 encoded characters) and renders **without any base map, streets, terrain, or elevation contours**. It is **not suitable for mountain hiking, backcountry trails, or safety-critical navigation**—it is intended for casual city GPX drawing and recreational park/street runs or rides. Always stay aware of your surroundings and use dedicated mapping tools when needed.
 
 <div align="center">
   <img src="store-assets/workflow-en.svg" width="520" alt="Hé-Kim-Koo Workflow: 1. Web Route Companion 2. Garmin Connect App 3. Garmin Watch Offline Navigation" />
@@ -89,7 +89,7 @@
 - **Multi-Sensor Heading & Adaptive Smoothing**: Fuses GPS Doppler track, a 4-sample displacement window, and stationary deadband with compass sanity checks (α = 0.12–0.45).
 - **Preview & Free Walk Modes**: Automatically stays in **Full-Route Preview** (auto-scaled route thumbnail, scale bar, and radial start-guidance arrow, with off-course alerts suppressed) while your nearest distance to the track is `> 250 m` or waiting for GPS, and switches seamlessly to heading-up **Live Navigation** once within `250 m`; supports `NO ROUTE` free-exploration breadcrumb tracking.
 - **Ultra-Low Memory & Viewport Culling**: Stores coordinates in flat integer arrays (10⁻⁵ deg) with a packed 32-bit bitfield (< 1 KB total heap) and skips rendering outside `mapRange * 1.30`.
-- **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch HUD.
+- **Bilingual App Settings (`eng` / `zht`)**: Garmin Connect mobile settings support English and Traditional Chinese, while keeping concise English labels on the watch screen.
 
 ## How to Use
 

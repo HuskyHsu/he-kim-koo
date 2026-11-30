@@ -13,13 +13,13 @@
     <string id="ShowDirectionPrompt">切換顯示 50m / 250m 方向指示箭頭</string>
     <string id="DimCompletedPathTitle">[地圖] 淡化已走過路徑</string>
     <string id="DimCompletedPathPrompt">淡化已通過的路段，同時讓前方路線維持亮青色</string>
-    <string id="ShowTurnCueTitle">[HUD 與提示] 前方轉彎提示 (&lt;60m)</string>
+    <string id="ShowTurnCueTitle">[畫面與提示] 前方轉彎提示 (&lt;60m)</string>
     <string id="ShowTurnCuePrompt">接近轉彎處時顯示精簡轉彎方向提示徽章</string>
     <string id="ShowCornerAnchorsTitle">[地圖] 轉角錨點標記</string>
     <string id="ShowCornerAnchorsPrompt">在急轉彎路口顯示發光提示圓點</string>
-    <string id="ShowProgressTitle">[HUD 與提示] 剩餘距離與完成進度 %</string>
+    <string id="ShowProgressTitle">[畫面與提示] 剩餘距離與完成進度 %</string>
     <string id="ShowProgressPrompt">在畫面底部顯示剩餘距離與完成百分比</string>
-    <string id="EnableVibrationTitle">[HUD 與提示] 觸覺震動提示</string>
+    <string id="EnableVibrationTitle">[畫面與提示] 觸覺震動提示</string>
     <string id="EnableVibrationPrompt">在即將轉彎 (&lt;=20m)、偏離路線與完成路線時短暫震動</string>
     <string id="NoRoute">NO ROUTE</string>
     <string id="PasteSettings">PASTE IN APP SETTINGS</string>
