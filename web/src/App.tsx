@@ -122,7 +122,7 @@ export function App() {
         const routes = await fetchSampleRoutes();
         if (cancelled) return;
         setSampleRoutes(routes);
-        const initialSample = routes.find((s) => s.id === 'taipei-dino') ?? routes[0];
+        const initialSample = routes[0];
         if (initialSample) {
           const initialRoute = await buildRouteFromSample(
             initialSample,
