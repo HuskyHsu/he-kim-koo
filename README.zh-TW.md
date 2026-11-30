@@ -50,6 +50,8 @@ flowchart LR
 
 ## 實機畫面
 
+### 手錶資料欄位（Data Field）
+
 <div align="center">
 
 | 即時導航與轉彎提示 | 全路線預覽與比例尺 |
@@ -63,6 +65,26 @@ flowchart LR
 | <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="全路線預覽自動切換至即時導航" /> |
 
 <sub>距離路線最近點超過 `250 m`（或等待 GPS 定位中）時顯示全路線預覽並抑制偏離警示；進入 `250 m` 範圍內即自動切換為 Heading-Up 即時導航。</sub>
+
+</div>
+
+### 網頁版路線工作站（手機版為主・電腦版展示）
+
+<div align="center">
+
+**手機版操作流程** — 匯入 GPX／精選路線、在 1:1 手錶模擬器預覽，並一鍵複製編碼字串貼入 Garmin Connect：
+
+| 1. 匯入與地圖預覽 | 2. 1:1 手錶模擬器 | 3. 方向設定與複製路線碼 |
+| :---: | :---: | :---: |
+| <img src="store-assets/web-mobile-map.png" width="250" alt="網頁手機版地圖預覽" /> | <img src="store-assets/web-mobile-watch.png" width="250" alt="網頁手機版手錶模擬器" /> | <img src="store-assets/web-mobile-export.png" width="250" alt="網頁手機版方向設定與複製路線碼" /> |
+
+<br />
+
+**電腦版工作台** — 左右雙欄同時操作路線轉換、MapLibre 街道地圖與即時 AMOLED 模擬器：
+
+| 路線地圖檢視 | 手錶模擬器檢視 |
+| :---: | :---: |
+| <img src="store-assets/web-desktop-map.png" width="420" alt="網頁電腦版路線地圖" /> | <img src="store-assets/web-desktop-watch.png" width="420" alt="網頁電腦版手錶模擬器" /> |
 
 </div>
 
