@@ -50,6 +50,8 @@ flowchart LR
 
 ## Screenshots
 
+### Watch Data Field
+
 <div align="center">
 
 | Live Navigation & Turn Cues | Full-Route Preview & Scale Bar |
@@ -63,6 +65,26 @@ flowchart LR
 | <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="Auto-Switch between Preview and Live Navigation" /> |
 
 <sub>Shows the full-route overview while `> 250 m` from the track (or waiting for GPS), and automatically switches to heading-up Live Navigation once you approach within `250 m`.</sub>
+
+</div>
+
+### Web Route Companion (Mobile-First & Desktop)
+
+<div align="center">
+
+**Mobile Workflow** — Import GPX / preset routes, preview on the 1:1 watch simulator, and copy the encoded polyline straight into Garmin Connect:
+
+| 1. Import & Route Map | 2. 1:1 Watch Simulator | 3. Direction & Copy Code |
+| :---: | :---: | :---: |
+| <img src="store-assets/web-mobile-map.png" width="250" alt="Web Mobile Route Map" /> | <img src="store-assets/web-mobile-watch.png" width="250" alt="Web Mobile Watch Simulator" /> | <img src="store-assets/web-mobile-export.png" width="250" alt="Web Mobile Settings and Copy Route Code" /> |
+
+<br />
+
+**Desktop Workstation** — Side-by-side route converter, MapLibre street map, and interactive AMOLED simulator:
+
+| Route Map View | Watch Preview Simulator |
+| :---: | :---: |
+| <img src="store-assets/web-desktop-map.png" width="420" alt="Web Desktop Route Map" /> | <img src="store-assets/web-desktop-watch.png" width="420" alt="Web Desktop Watch Simulator" /> |
 
 </div>
 
