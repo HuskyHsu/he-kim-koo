@@ -7,6 +7,8 @@ export const en = {
     brandSubtitle: 'Garmin Route',
     githubAriaLabel: 'GitHub repository',
     githubTitle: 'View source on GitHub',
+    garminStoreAriaLabel: 'Garmin Connect IQ Store',
+    garminStoreTitle: 'Install DataField on Garmin Connect IQ',
     setupGuide: 'Setup Guide',
     guideShort: 'Guide',
     languageMenuAriaLabel: 'Select language',
@@ -82,7 +84,7 @@ export const en = {
     freeWalkHintPrefix: 'Leave ',
     freeWalkHintField: 'Route String',
     freeWalkHintSuffix: ' empty in Garmin Connect for Free Walk mode.',
-    connectPathHint: 'Garmin Connect → He-Kim-Koo → Settings → Route String',
+    connectPathHint: 'Garmin Connect → Hé-Kim-Koo → Settings → Route String',
     viewRawCode: (pointCount: number) => `View raw code (${pointCount} pts)`,
   },
   mobileSticky: {
@@ -103,7 +105,8 @@ export const en = {
     step2DescSuffix: ' if you prefer running backwards.',
     step3Title: '3. Paste into Garmin Connect IQ',
     step3Desc: 'Copy the Route Code, then open Garmin Connect IQ:',
-    step3Path: 'My Device → My Data Fields → He-Kim-Koo → Settings → Route String',
+    step3Path: 'My Device → My Data Fields → Hé-Kim-Koo → Settings → Route String',
+    installWatchAppLink: 'Get Hé-Kim-Koo on Garmin Connect IQ Store',
     step4Title: '4. Save & run',
     step4Desc:
       'Save to sync over Bluetooth, then launch your Run or Walk activity with the DataField enabled.',

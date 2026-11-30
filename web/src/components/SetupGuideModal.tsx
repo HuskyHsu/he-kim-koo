@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { X, Upload, ArrowLeftRight, Smartphone, Watch } from 'lucide-react';
+import { X, Upload, ArrowLeftRight, Smartphone, Watch, ExternalLink } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { getGarminStoreUrl } from '../lib/garmin';
 
 interface SetupGuideModalProps {
   open: boolean;
@@ -8,7 +9,8 @@ interface SetupGuideModalProps {
 }
 
 export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const garminStoreUrl = getGarminStoreUrl(locale);
 
   useEffect(() => {
     if (!open) return;
@@ -101,6 +103,17 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
               <div className="mt-2 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed font-medium text-slate-700">
                 {t.setupGuide.step3Path}
               </div>
+              {garminStoreUrl && (
+                <a
+                  href={garminStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
+                >
+                  <span>{t.setupGuide.installWatchAppLink}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
           </div>
 

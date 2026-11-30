@@ -24,7 +24,7 @@
 
 ## Overview
 
-**Hé-Kim-Koo** (火金姑 / *hé-kim-ko͘*) is the Taiwanese Hokkien word for **firefly**. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
+**Hé-Kim-Koo** (火金姑 / _hé-kim-ko͘_) is the Taiwanese Hokkien word for **firefly**. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
 
 > [!IMPORTANT]
 > **Web Companion Required:** The watch Data Field cannot read `.gpx` files directly. Before using it on your watch, convert your GPX route into a compact **Route String** (Google Encoded Polyline) using the free **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**, then paste it into Garmin Connect App Settings.
@@ -46,14 +46,14 @@
 
 <div align="center">
 
-| Live Navigation & Turn Cues | Full-Route Preview & Scale Bar |
-| :---: | :---: |
+|                               Live Navigation & Turn Cues                                |                              Full-Route Preview & Scale Bar                              |
+| :--------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------: |
 | <img src="store-assets/screenshot-1-navigation.jpg" width="400" alt="Live Navigation" /> | <img src="store-assets/screenshot-2-preview.jpg" width="400" alt="Full-Route Preview" /> |
 
 <br />
 
-| Auto-Switch: Route Preview (`> 250 m`) ➔ Live Navigation (`≤ 250 m`) |
-| :---: |
+|                        Auto-Switch: Route Preview (`> 250 m`) ➔ Live Navigation (`≤ 250 m`)                         |
+| :-----------------------------------------------------------------------------------------------------------------: |
 | <img src="store-assets/screenshot-3-modes.jpg" width="460" alt="Auto-Switch between Preview and Live Navigation" /> |
 
 <sub>Shows the full-route overview while `> 250 m` from the track (or waiting for GPS), and automatically switches to heading-up Live Navigation once you approach within `250 m`.</sub>
@@ -66,16 +66,16 @@
 
 **Mobile Workflow** — Import GPX / preset routes, preview on the 1:1 watch simulator, and copy the encoded polyline straight into Garmin Connect:
 
-| 1. Import & Route Map | 2. 1:1 Watch Simulator | 3. Direction & Copy Code |
-| :---: | :---: | :---: |
+|                                1. Import & Route Map                                 |                                    2. 1:1 Watch Simulator                                    |                                          3. Direction & Copy Code                                          |
+| :----------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------: |
 | <img src="store-assets/web-mobile-map.png" width="250" alt="Web Mobile Route Map" /> | <img src="store-assets/web-mobile-watch.png" width="250" alt="Web Mobile Watch Simulator" /> | <img src="store-assets/web-mobile-export.png" width="250" alt="Web Mobile Settings and Copy Route Code" /> |
 
 <br />
 
 **Desktop Workstation** — Side-by-side route converter, MapLibre street map, and interactive AMOLED simulator:
 
-| Route Map View | Watch Preview Simulator |
-| :---: | :---: |
+|                                     Route Map View                                     |                                    Watch Preview Simulator                                     |
+| :------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: |
 | <img src="store-assets/web-desktop-map.png" width="420" alt="Web Desktop Route Map" /> | <img src="store-assets/web-desktop-watch.png" width="420" alt="Web Desktop Watch Simulator" /> |
 
 </div>
@@ -95,7 +95,7 @@
 
 ### Step 1: Install the Data Field
 
-Install **He-Kim-Koo (Route Field)** onto your watch from the **Garmin Connect IQ Store** (or see [Build from Source](#build-from-source) below to build and sideload manually).
+Install **Hé-Kim-Koo** onto your watch from the **Garmin Connect IQ Store** (or see [Build from Source](#build-from-source) below to build and sideload manually).
 
 ### Step 2: Generate a Route String
 
@@ -110,8 +110,8 @@ Open the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**:
 
 ### Step 3: Add the Data Field & Paste Settings
 
-1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **He-Kim-Koo (Route Field)**.
-2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **He-Kim-Koo (Route Field)** ➔ **Settings**.
+1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo**.
+2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo** ➔ **Settings**.
 3. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
 
 ### How It Works & App Settings
@@ -186,13 +186,13 @@ he-kim-koo/
 
 ## Documentation & CI/CD
 
-| Document | Description |
-| :--- | :--- |
-| [Architecture Plan](docs/architecture-plan.md) | Technical architecture, memory budget, and rendering pipeline |
-| [Store Listing Guide](docs/store-listing.md) | Garmin Connect IQ Store submission copy ([English](docs/store-listing-en.md) / [繁體中文](docs/store-listing-zht.md)) |
-| [Privacy Policy](PRIVACY.md) | Zero-telemetry offline privacy statement |
-| [CI Workflow](.github/workflows/ci.yml) | Settings sync, XML checks, Web tests, Connect IQ compile & Beta/Release `.iq` packaging |
-| [Pages Workflow](.github/workflows/pages.yml) | Automated GitHub Pages deployment from `web/dist` |
+| Document                                       | Description                                                                                                           |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| [Architecture Plan](docs/architecture-plan.md) | Technical architecture, memory budget, and rendering pipeline                                                         |
+| [Store Listing Guide](docs/store-listing.md)   | Garmin Connect IQ Store submission copy ([English](docs/store-listing-en.md) / [繁體中文](docs/store-listing-zht.md)) |
+| [Privacy Policy](PRIVACY.md)                   | Zero-telemetry offline privacy statement                                                                              |
+| [CI Workflow](.github/workflows/ci.yml)        | Settings sync, XML checks, Web tests, Connect IQ compile & Beta/Release `.iq` packaging                               |
+| [Pages Workflow](.github/workflows/pages.yml)  | Automated GitHub Pages deployment from `web/dist`                                                                     |
 
 ## Disclaimer
 

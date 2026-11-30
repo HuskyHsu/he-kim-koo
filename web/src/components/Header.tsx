@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Globe, HelpCircle } from 'lucide-react';
+import { Check, ChevronDown, Globe, HelpCircle, Watch } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
+import { getGarminStoreUrl } from '../lib/garmin';
 import { LOCALE_OPTIONS, useI18n, type Locale } from '../i18n';
 
 const GITHUB_REPO_URL = 'https://github.com/HuskyHsu/he-kim-koo';
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenGuide }) => {
 
   const currentLocaleLabel =
     LOCALE_OPTIONS.find((opt) => opt.id === locale)?.label ?? 'English';
+  const garminStoreUrl = getGarminStoreUrl(locale);
 
   useEffect(() => {
     if (!langOpen) return;
@@ -114,6 +116,19 @@ export const Header: React.FC<HeaderProps> = ({ onOpenGuide }) => {
               </div>
             )}
           </div>
+          {garminStoreUrl && (
+            <a
+              href={garminStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('open_garmin_store')}
+              aria-label={t.header.garminStoreAriaLabel}
+              title={t.header.garminStoreTitle}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 sm:h-9 sm:w-9"
+            >
+              <Watch className="h-4 w-4 text-slate-600" />
+            </a>
+          )}
           <a
             href={GITHUB_REPO_URL}
             target="_blank"

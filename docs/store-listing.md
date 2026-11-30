@@ -13,7 +13,7 @@ Index and submission checklist for the Garmin Connect IQ Developer Dashboard.
 
 | Field | Value / File | Status / Notes |
 | :--- | :--- | :--- |
-| **App Name** | `He-Kim-Koo (Route Field)` | Matches `resources/strings/strings.xml` (`AppName`) |
+| **App Name** | `Hé-Kim-Koo` | Matches `resources/strings/strings.xml` (`AppName`) |
 | **App Type** | `Data Field` | Matches `manifest.xml` (`type="datafield"`) |
 | **Category** | Outdoor / Navigation (Running, Cycling, Hiking) | Select primary category in Developer Dashboard |
 | **Version** | `1.0.0` | Matches `manifest.xml` (or `v1.0.0` release tag) |

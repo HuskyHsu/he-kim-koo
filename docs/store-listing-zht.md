@@ -8,7 +8,7 @@
 ## 1. 應用程式名稱 (App Name)
 
 ```text
-He-Kim-Koo (Route Field)
+Hé-Kim-Koo
 ```
 
 ---
@@ -43,7 +43,7 @@ https://huskyhsu.github.io/he-kim-koo/
 
 快速設定
 1. 於上方網頁匯入 .gpx 並點擊「Copy Garmin Route Code」複製路線字串。
-2. 手錶活動新增單欄位全螢幕，選擇自訂欄位 He-Kim-Koo。
+2. 手錶活動新增單欄位全螢幕，選擇自訂欄位 Hé-Kim-Koo。
 3. 在 Garmin Connect App 欄位設定的「[路線] 路線字串 (Polyline)」貼上字串並儲存。
 
 隱私權：全程 100% 離線運作，絕不蒐集或傳輸任何位置與個人資料。

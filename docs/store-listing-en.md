@@ -8,7 +8,7 @@ All copy-paste blocks below contain **zero `<` or `>` characters**.
 ## 1. App Name
 
 ```text
-He-Kim-Koo (Route Field)
+Hé-Kim-Koo
 ```
 
 ---
@@ -43,7 +43,7 @@ KEY FEATURES
 
 QUICK SETUP
 1. Import .gpx on the web tool above and click "Copy Garmin Route Code".
-2. Add a 1-field full-screen layout on your watch → Custom Data Fields → He-Kim-Koo.
+2. Add a 1-field full-screen layout on your watch → Custom Data Fields → Hé-Kim-Koo.
 3. Paste it into "[Route] Route String (Polyline)" in Garmin Connect App Settings and tap Save.
 
 PRIVACY: 100% offline. Zero user or location data is collected or transmitted.
