@@ -61,7 +61,7 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
                 1. Import a GPX file
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                Drop any <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-700">.gpx</code> track. It is automatically simplified to 100–130 points while keeping sharp corners intact.
+                Drop any <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-700">.gpx</code> track. It is automatically simplified to 100–150 points while keeping sharp corners intact.
               </p>
             </div>
           </div>

@@ -267,55 +267,122 @@ export function rdpWithAnchors(
 }
 
 /**
- * Smart simplification preserving sharp corner anchors (>42 deg)
- * and iteratively targeting 100~130 points for Garmin memory bounds.
+ * Smart simplification using corner-weighted top-down RDP:
+ * iteratively splits the segment with the largest geometric deviation
+ * (giving sharp corners >42 deg a modest 1.25x priority boost without hard-locking
+ * tiny micro-jogs), targeting up to `maxTarget` points (matching watch MAX_POINTS = 150)
+ * while guaranteeing the encoded polyline stays within `maxPolylineChars` (2048).
  */
 export function smartSimplifyRoute(
   points: LatLon[],
   minTarget = 100,
-  maxTarget = 130
+  maxTarget = 150,
+  maxPolylineChars = 2048
 ): LatLon[] {
   const cleaned = cleanCornerKnots(points);
-  if (cleaned.length <= maxTarget) return cleaned;
+  if (cleaned.length <= 2) return cleaned;
 
-  const anchors = new Set<number>([0, cleaned.length - 1]);
-  for (let i = 1; i < cleaned.length - 1; i++) {
+  const buildOrdered = (kept: Set<number>): LatLon[] =>
+    Array.from(kept)
+      .sort((a, b) => a - b)
+      .map((idx) => cleaned[idx]);
+
+  if (cleaned.length <= maxTarget) {
+    if (encodeGooglePolyline(cleaned).length <= maxPolylineChars) {
+      return cleaned;
+    }
+  }
+
+  const n = cleaned.length;
+  const isSharpCorner = new Uint8Array(n);
+  for (let i = 1; i < n - 1; i++) {
     const cosLat = Math.cos((cleaned[i].lat * Math.PI) / 180);
     const v1x = (cleaned[i].lon - cleaned[i - 1].lon) * cosLat;
     const v1y = cleaned[i].lat - cleaned[i - 1].lat;
     const v2x = (cleaned[i + 1].lon - cleaned[i].lon) * cosLat;
     const v2y = cleaned[i + 1].lat - cleaned[i].lat;
     const dot = v1x * v2x + v1y * v2y;
-    const mag1 = Math.sqrt(v1x * v1x + v1y * v1y);
-    const mag2 = Math.sqrt(v2x * v2x + v2y * v2y);
+    const mag1 = Math.hypot(v1x, v1y);
+    const mag2 = Math.hypot(v2x, v2y);
     if (mag1 > 0 && mag2 > 0) {
       const cosTheta = Math.max(-1, Math.min(1, dot / (mag1 * mag2)));
       const angleDeg = (Math.acos(cosTheta) * 180) / Math.PI;
       if (angleDeg > 42) {
-        anchors.add(i);
+        isSharpCorner[i] = 1;
       }
     }
   }
 
-  let low = 0.5;
-  let high = 500.0;
-  let bestResult = cleaned;
+  interface Span {
+    start: number;
+    end: number;
+    bestIdx: number;
+    rawDist: number;
+    score: number;
+  }
 
-  for (let iter = 0; iter < 18; iter++) {
-    const mid = (low + high) / 2;
-    const res = rdpWithAnchors(cleaned, mid, anchors);
-    bestResult = res;
+  const computeSpan = (start: number, end: number): Span => {
+    let bestIdx = -1;
+    let rawDist = 0;
+    let bestScore = -1;
+    const a = cleaned[start];
+    const b = cleaned[end];
 
-    if (res.length > maxTarget) {
-      low = mid;
-    } else if (res.length < minTarget) {
-      high = mid;
-    } else {
-      break;
+    for (let i = start + 1; i < end; i++) {
+      const d = pointToSegmentDistanceMeters(cleaned[i], a, b);
+      const score = isSharpCorner[i] ? d * 1.25 : d;
+      if (score > bestScore) {
+        bestScore = score;
+        rawDist = d;
+        bestIdx = i;
+      }
+    }
+    return { start, end, bestIdx, rawDist, score: bestScore };
+  };
+
+  const spans: Span[] = [computeSpan(0, n - 1)];
+  const kept = new Set<number>([0, n - 1]);
+  const splitOrder: number[] = [];
+
+  while (kept.size < maxTarget) {
+    let bestSpanPos = -1;
+    let highestScore = -1;
+
+    for (let i = 0; i < spans.length; i++) {
+      if (spans[i].bestIdx !== -1 && spans[i].score > highestScore) {
+        highestScore = spans[i].score;
+        bestSpanPos = i;
+      }
+    }
+
+    if (bestSpanPos === -1) break;
+    const chosen = spans[bestSpanPos];
+    if (kept.size >= minTarget && chosen.rawDist < 1.5) break;
+
+    kept.add(chosen.bestIdx);
+    splitOrder.push(chosen.bestIdx);
+    spans.splice(bestSpanPos, 1);
+
+    if (chosen.bestIdx - chosen.start > 1) {
+      spans.push(computeSpan(chosen.start, chosen.bestIdx));
+    }
+    if (chosen.end - chosen.bestIdx > 1) {
+      spans.push(computeSpan(chosen.bestIdx, chosen.end));
     }
   }
 
-  return bestResult;
+  let result = buildOrdered(kept);
+  // Enforce Garmin Connect settings maxLength (2048 chars) by trimming lowest-priority splits if needed
+  while (splitOrder.length > 0 && encodeGooglePolyline(result).length > maxPolylineChars) {
+    const dropCount = Math.max(1, Math.floor(splitOrder.length * 0.05));
+    for (let d = 0; d < dropCount && splitOrder.length > 0; d++) {
+      const idx = splitOrder.pop()!;
+      kept.delete(idx);
+    }
+    result = buildOrdered(kept);
+  }
+
+  return result;
 }
 
 function encodeSigned(num: number): string {

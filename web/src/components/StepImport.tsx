@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Compass,
   Download,
+  ExternalLink,
   FileUp,
   Footprints,
   MapPin,
@@ -354,7 +355,7 @@ export const StepImport: React.FC<StepImportProps> = ({
 
           {/* Tab Panel 2: Upload Custom GPX */}
           {activeTab === 'upload' && (
-            <div role="tabpanel">
+            <div role="tabpanel" className="space-y-2.5">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -392,8 +393,21 @@ export const StepImport: React.FC<StepImportProps> = ({
                   <span className="font-semibold">.txt</span> file, or click to browse
                 </p>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Compresses your track to 100–130 watch points with sharp corners preserved
+                  Compresses your track to 100–150 watch points with sharp corners preserved
                 </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-[11px] text-slate-600">
+                <span>No GPX file yet? Draw your own route or GPS art:</span>
+                <a
+                  href="https://gpx.studio/app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 font-semibold text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
+                >
+                  <span>gpx.studio</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
               </div>
             </div>
           )}

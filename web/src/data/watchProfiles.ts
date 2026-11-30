@@ -32,7 +32,7 @@ function createAmoledProfile(
     screenSize,
     shape: 'round',
     displayType: 'AMOLED',
-    maxPoints: 130,
+    maxPoints: 150,
     layouts: buildLayouts(screenSize),
   };
 }

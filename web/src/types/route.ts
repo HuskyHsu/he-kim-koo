@@ -16,7 +16,7 @@ export interface WatchProfile {
   screenSize: number; // e.g., 416, 454, 260
   shape: 'round';
   displayType: 'AMOLED' | 'MIP';
-  maxPoints: number; // e.g., 130
+  maxPoints: number; // e.g., 150
   layouts: WatchLayoutOption[];
 }
 

@@ -146,6 +146,53 @@ describe('gpx-engine', () => {
     expect(smartSimplifyRoute(twoPts, 10, 150)).toEqual(twoPts);
   });
 
+  it('smartSimplifyRoute preserves wide gentle curves even when dense street zigzags exist', () => {
+    const baseLat = 25.05;
+    const baseLon = 121.55;
+    const mLat = 1 / 111132.9;
+    const mLon = 1 / (111319.5 * Math.cos((baseLat * Math.PI) / 180));
+    const pt = (xM: number, yM: number): LatLon => ({
+      lat: baseLat + yM * mLat,
+      lon: baseLon + xM * mLon,
+    });
+
+    const points: LatLon[] = [];
+    // 1. 40 small 6m street zigzags (>42 deg local corners)
+    for (let i = 0; i < 40; i++) {
+      points.push(pt(i * 15, i % 2 === 0 ? 0 : 6));
+    }
+    // 2. A wide 2000m river curve bowing 200m south (gentle <15 deg local angles)
+    const curveStartX = 40 * 15;
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const x = curveStartX + t * 2000;
+      const y = -200 * Math.sin(Math.PI * t);
+      points.push(pt(x, y));
+    }
+
+    const simplified = smartSimplifyRoute(points, 15, 25);
+    expect(simplified.length).toBeLessThanOrEqual(25);
+
+    // The midpoint of the wide river curve (~y = -200m) must be preserved, not cut straight across
+    const minLat = Math.min(...simplified.map((p) => p.lat));
+    const curveApexLat = pt(curveStartX + 1000, -200).lat;
+    expect(Math.abs(minLat - curveApexLat)).toBeLessThan(15 * mLat);
+  });
+
+  it('smartSimplifyRoute trims splits to stay within maxPolylineChars cap', () => {
+    const points: LatLon[] = [];
+    for (let i = 0; i < 200; i++) {
+      // Wide jumps so each encoded point uses ~12 chars
+      points.push({
+        lat: 25.0 + (i % 2 === 0 ? 0.5 : -0.5) + i * 0.01,
+        lon: 121.5 + i * 0.02,
+      });
+    }
+    const simplified = smartSimplifyRoute(points, 10, 150, 400);
+    expect(simplified.length).toBeLessThanOrEqual(150);
+    expect(encodeGooglePolyline(simplified).length).toBeLessThanOrEqual(400);
+  });
+
   it('encode/decode roundtrip supports negative coordinates and escaped backslashes', () => {
     const southernWestern: LatLon[] = [
       { lat: -33.8688, lon: 151.2093 },
