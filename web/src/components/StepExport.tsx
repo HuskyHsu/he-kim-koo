@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, ChevronDown, Code2, Copy } from 'lucide-react';
+import { trackEvent } from '../lib/analytics';
 
 interface StepExportProps {
   routeCode: string;
@@ -82,7 +83,11 @@ export const StepExport: React.FC<StepExportProps> = ({
         <div className="mt-3.5 border-t border-slate-100 pt-2.5">
           <button
             type="button"
-            onClick={() => setShowRaw((v) => !v)}
+            onClick={() => {
+              const next = !showRaw;
+              setShowRaw(next);
+              trackEvent('toggle_raw_code', { expanded: next });
+            }}
             aria-expanded={showRaw}
             className="flex min-h-[36px] w-full items-center justify-between rounded-lg px-1 py-1 text-xs font-medium text-slate-500 transition-colors hover:text-slate-800"
           >

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { RouteData } from '../types/route';
 import { formatDistance } from '../lib/gpx-engine';
+import { trackEvent } from '../lib/analytics';
 import {
   SAMPLE_ROUTES,
   downloadSampleGpx,
@@ -106,6 +107,12 @@ export const StepImport: React.FC<StepImportProps> = ({
   const handleTabChange = (tab: ImportSourceTab) => {
     onClearError();
     setActiveTab(tab);
+    trackEvent('switch_import_tab', { tab });
+  };
+
+  const handleDownloadSample = (sample: SampleRoute) => {
+    trackEvent('download_sample_gpx', { sample_id: sample.id });
+    downloadSampleGpx(sample);
   };
 
   return (
@@ -174,7 +181,7 @@ export const StepImport: React.FC<StepImportProps> = ({
           {activeSample && (
             <button
               type="button"
-              onClick={() => downloadSampleGpx(activeSample)}
+              onClick={() => handleDownloadSample(activeSample)}
               title={`Download ${activeSample.id}.gpx`}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
             >
@@ -323,7 +330,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            downloadSampleGpx(sample);
+                            handleDownloadSample(sample);
                           }}
                           title={`Download ${sample.id}.gpx`}
                           aria-label={`Download ${sample.name} GPX`}

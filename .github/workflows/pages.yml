@@ -50,6 +50,7 @@ jobs:
       - name: Build production bundle
         env:
           VITE_CARTO_API_KEY: ${{ secrets.VITE_CARTO_API_KEY || vars.VITE_CARTO_API_KEY }}
+          VITE_GA_ID: ${{ secrets.VITE_GA_ID || vars.VITE_GA_ID }}
         run: npm run build
 
       - name: Configure GitHub Pages

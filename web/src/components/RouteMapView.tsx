@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { LocateFixed, Minus, Plus, Footprints } from 'lucide-react';
 import type { RouteData } from '../types/route';
 import { buildRouteGeoJson } from '../lib/gpx-engine';
+import { trackEvent } from '../lib/analytics';
 
 interface RouteMapViewProps {
   route: RouteData | null;
@@ -497,7 +498,10 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
             <button
               key={option.id}
               type="button"
-              onClick={() => setBasemap(option.id)}
+              onClick={() => {
+                setBasemap(option.id);
+                trackEvent('switch_basemap', { basemap: option.id });
+              }}
               className={`rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${
                 basemap === option.id
                   ? 'bg-slate-900 text-white'
@@ -596,7 +600,11 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
 
           <button
             type="button"
-            onClick={() => setCompareRaw((v) => !v)}
+            onClick={() => {
+              const next = !compareRaw;
+              setCompareRaw(next);
+              trackEvent('toggle_compare_raw', { enabled: next });
+            }}
             aria-pressed={compareRaw}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
               compareRaw

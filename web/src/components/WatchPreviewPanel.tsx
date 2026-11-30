@@ -17,6 +17,7 @@ import type {
 import { WATCH_PROFILE_GROUPS } from '../data/watchProfiles';
 import { formatDistance } from '../lib/gpx-engine';
 import { WatchSimulatorEngine } from '../lib/watch-renderer';
+import { trackEvent } from '../lib/analytics';
 
 interface WatchPreviewPanelProps {
   activeProfile: WatchProfile;
@@ -149,13 +150,16 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
     if (!engine) return;
     if (simState.isPlaying) {
       engine.pause();
+      trackEvent('simulator_playback', { action: 'pause' });
     } else {
       engine.play();
+      trackEvent('simulator_playback', { action: 'play' });
     }
   };
 
   const handleReset = () => {
     engineRef.current?.reset();
+    trackEvent('simulator_playback', { action: 'reset' });
   };
 
   const handleScrub = (e: React.ChangeEvent<HTMLInputElement>) => {

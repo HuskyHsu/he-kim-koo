@@ -18,6 +18,7 @@ import {
   smartSimplifyRoute,
 } from './lib/gpx-engine';
 import { Header } from './components/Header';
+import { trackEvent } from './lib/analytics';
 import { StepImport } from './components/StepImport';
 import { StepConfigure } from './components/StepConfigure';
 import { StepExport } from './components/StepExport';
@@ -89,9 +90,15 @@ export function App() {
       ...prev,
       layoutHeight: next.layouts[0]?.height ?? next.screenSize,
     }));
+    trackEvent('select_watch_profile', { profile_id: next.id });
   }, []);
 
   const handleUpdateSettings = useCallback((patch: Partial<WatchSettings>) => {
+    if (patch.routeDirection !== undefined) {
+      trackEvent('change_route_direction', {
+        direction: patch.routeDirection === 1 ? 'reverse' : 'forward',
+      });
+    }
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
@@ -103,6 +110,7 @@ export function App() {
     (sampleId: string) => {
       setImportError(null);
       setRoute(buildRouteFromSample(sampleId, activeProfile.maxPoints));
+      trackEvent('select_sample_route', { sample_id: sampleId });
     },
     [activeProfile.maxPoints],
   );
@@ -128,6 +136,7 @@ export function App() {
           simpPoints,
           distanceMeters: calcTotalDistanceMeters(decoded),
         });
+        trackEvent('import_polyline', { point_count: simpPoints.length });
       } catch {
         setImportError('Invalid polyline string. Please check the text and try again.');
       }
@@ -165,6 +174,7 @@ export function App() {
             simpPoints,
             distanceMeters: calcTotalDistanceMeters(origPoints),
           });
+          trackEvent('import_file', { file_type: 'gpx', point_count: simpPoints.length });
         } else {
           const decoded = decodeGooglePolyline(trimmed);
           if (decoded.length < 2) {
@@ -186,6 +196,7 @@ export function App() {
             simpPoints,
             distanceMeters: calcTotalDistanceMeters(decoded),
           });
+          trackEvent('import_file', { file_type: 'polyline_txt', point_count: simpPoints.length });
         }
       };
       reader.onerror = () => {
@@ -196,28 +207,36 @@ export function App() {
     [activeProfile.maxPoints],
   );
 
-  const handleCopyRouteCode = useCallback(async () => {
-    if (!routeCode) return;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(routeCode);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = routeCode;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+  const handleCopyRouteCode = useCallback(
+    async (source: 'desktop' | 'mobile_sticky') => {
+      if (!routeCode) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(routeCode);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = routeCode;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        setCopied(true);
+        trackEvent('copy_route_code', {
+          source,
+          char_count: routeCode.length,
+          direction: settings.routeDirection === 1 ? 'reverse' : 'forward',
+        });
+        if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setImportError('Could not copy automatically. Open "View raw code" to copy manually.');
       }
-      setCopied(true);
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setImportError('Could not copy automatically. Open "View raw code" to copy manually.');
-    }
-  }, [routeCode]);
+    },
+    [routeCode, settings.routeDirection],
+  );
 
   // Full-window drag & drop support
   useEffect(() => {
@@ -264,7 +283,12 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
-      <Header onOpenGuide={() => setGuideOpen(true)} />
+      <Header
+        onOpenGuide={() => {
+          setGuideOpen(true);
+          trackEvent('open_setup_guide');
+        }}
+      />
 
       {/* Main Workbench:
           Mobile (<1024px): Step 1 -> Visual Stage -> Step 2 -> Step 3 (single page scroll)
@@ -302,7 +326,7 @@ export function App() {
                 isNoRoute={route.isNoRoute}
                 pointCount={orderedSimpPoints.length}
                 direction={settings.routeDirection}
-                onCopy={handleCopyRouteCode}
+                onCopy={() => handleCopyRouteCode('desktop')}
                 copied={copied}
               />
             </div>
@@ -324,7 +348,10 @@ export function App() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'map'}
-                  onClick={() => setActiveTab('map')}
+                  onClick={() => {
+                    setActiveTab('map');
+                    trackEvent('switch_stage_tab', { tab: 'map' });
+                  }}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
                     activeTab === 'map'
                       ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
@@ -338,7 +365,10 @@ export function App() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'watch'}
-                  onClick={() => setActiveTab('watch')}
+                  onClick={() => {
+                    setActiveTab('watch');
+                    trackEvent('switch_stage_tab', { tab: 'watch' });
+                  }}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
                     activeTab === 'watch'
                       ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
@@ -385,7 +415,7 @@ export function App() {
       </main>
 
       <MobileStickyBar
-        onCopy={handleCopyRouteCode}
+        onCopy={() => handleCopyRouteCode('mobile_sticky')}
         copied={copied}
         hasRouteCode={routeCode.length > 0}
       />
