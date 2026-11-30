@@ -916,25 +916,20 @@ export class WatchSimulatorEngine {
     const dc = this.ctx;
     const palette = this.getPalette();
     const fullSize = this.profile.screenSize || LOGICAL_SIZE;
-    const scale = fullSize / LOGICAL_SIZE;
     const physicalH = Math.min(fullSize, Math.max(1, this.debug.layoutHeight || fullSize));
-    const logicalH = physicalH / scale;
-    const cx = LOGICAL_CENTER;
-    const cy = Math.round(logicalH / 2);
-
-    dc.save();
-    dc.scale(scale, scale);
+    const cx = Math.round(fullSize / 2);
+    const cy = Math.round(physicalH / 2);
 
     dc.fillStyle = palette.bg;
-    dc.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+    dc.fillRect(0, 0, fullSize, fullSize);
 
     dc.save();
     dc.beginPath();
-    dc.rect(0, 0, LOGICAL_SIZE, logicalH);
+    dc.rect(0, 0, fullSize, physicalH);
     dc.clip();
 
     try {
-      this.drawWatchScreenContent(dc, LOGICAL_SIZE, logicalH, cx, cy, palette);
+      this.drawWatchScreenContent(dc, fullSize, physicalH, cx, cy, palette);
     } finally {
       dc.restore();
     }
@@ -942,12 +937,12 @@ export class WatchSimulatorEngine {
     if (physicalH < fullSize) {
       dc.save();
       dc.fillStyle = palette.otherFieldBg;
-      dc.fillRect(0, logicalH, LOGICAL_SIZE, LOGICAL_SIZE - logicalH);
+      dc.fillRect(0, physicalH, fullSize, fullSize - physicalH);
       dc.strokeStyle = 'rgba(148, 163, 184, 0.45)';
       dc.lineWidth = 2;
       dc.beginPath();
-      dc.moveTo(0, logicalH);
-      dc.lineTo(LOGICAL_SIZE, logicalH);
+      dc.moveTo(0, physicalH);
+      dc.lineTo(fullSize, physicalH);
       dc.stroke();
 
       dc.fillStyle = 'rgba(148, 163, 184, 0.6)';
@@ -957,7 +952,7 @@ export class WatchSimulatorEngine {
       dc.fillText(
         `OTHER DATA FIELD (${fullSize}×${fullSize - physicalH})`,
         cx,
-        logicalH + (LOGICAL_SIZE - logicalH) * 0.35
+        physicalH + (fullSize - physicalH) * 0.35
       );
       dc.restore();
     }
@@ -965,16 +960,14 @@ export class WatchSimulatorEngine {
     // Subtle matte glare tint for MIP transflective displays
     if (palette.isMip) {
       dc.save();
-      const grad = dc.createLinearGradient(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      const grad = dc.createLinearGradient(0, 0, fullSize, fullSize);
       grad.addColorStop(0, 'rgba(226, 232, 240, 0.06)');
       grad.addColorStop(0.5, 'rgba(15, 23, 42, 0.02)');
       grad.addColorStop(1, 'rgba(2, 6, 23, 0.14)');
       dc.fillStyle = grad;
-      dc.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      dc.fillRect(0, 0, fullSize, fullSize);
       dc.restore();
     }
-
-    dc.restore();
   }
 
   private drawWatchScreenContent(

@@ -14,7 +14,7 @@ import type {
   WatchProfile,
   WatchSettings,
 } from '../types/route';
-import { WATCH_PROFILES } from '../data/watchProfiles';
+import { WATCH_PROFILE_GROUPS } from '../data/watchProfiles';
 import { formatDistance } from '../lib/gpx-engine';
 import { WatchSimulatorEngine } from '../lib/watch-renderer';
 
@@ -164,6 +164,19 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
   };
 
   const isMip = activeProfile.displayType === 'MIP';
+  const watchPx = `${activeProfile.screenSize}px`;
+
+  const bezelClassBySeries: Record<string, string> = {
+    Venu: 'bg-gradient-to-b from-slate-800 to-slate-950 ring-slate-600/80',
+    Vivoactive: 'bg-gradient-to-b from-zinc-700 to-zinc-900 ring-zinc-500/80',
+    Forerunner: 'bg-gradient-to-b from-slate-900 to-black ring-sky-500/40',
+    Epix: 'bg-gradient-to-b from-stone-700 via-stone-900 to-black ring-amber-500/40',
+    Fenix: 'bg-gradient-to-b from-neutral-700 via-neutral-900 to-black ring-emerald-500/40',
+  };
+  const bezelClass = isMip
+    ? 'bg-gradient-to-b from-slate-700 to-slate-800 ring-slate-600/80'
+    : (bezelClassBySeries[activeProfile.series] ??
+      'bg-gradient-to-b from-slate-800 to-slate-950 ring-slate-700/80');
 
   return (
     <div className="flex h-full flex-col bg-slate-50/60 lg:flex-row lg:overflow-hidden">
@@ -179,11 +192,18 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               onChange={(e) => onSelectProfile(e.target.value)}
               className="h-9 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-white pl-8 pr-7 text-xs font-medium text-slate-800 shadow-2xs transition-colors hover:border-slate-300 focus:border-emerald-600 focus:outline-none"
             >
-              {WATCH_PROFILES.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                  {p.status === 'preview' ? ' (Preview)' : ''}
-                </option>
+              {WATCH_PROFILE_GROUPS.map((group) => (
+                <optgroup
+                  key={group.series}
+                  label={`${group.series} (${group.profiles.length})`}
+                >
+                  {group.profiles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.status === 'preview' ? ' (Preview)' : ''}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <svg
@@ -215,23 +235,25 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
         </div>
 
         {/* Center: Clean Circular Watch Bezel + Canvas */}
-        <div className="my-5 flex flex-1 flex-col items-center justify-center lg:my-2">
+        <div className="my-5 flex min-h-[268px] flex-1 flex-col items-center justify-center sm:min-h-[480px] lg:my-2">
           <div
-            className={`rounded-full p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] ring-1 ${
-              isMip
-                ? 'bg-gradient-to-b from-slate-700 to-slate-800 ring-slate-600/80'
-                : 'bg-gradient-to-b from-slate-800 to-slate-950 ring-slate-700/80'
-            }`}
+            className={`rounded-full p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] ring-1 transition-all duration-200 ${bezelClass}`}
+            style={{ '--watch-px': watchPx } as React.CSSProperties}
           >
             <div className="rounded-full bg-black p-1.5 ring-1 ring-white/10">
               <canvas
                 ref={canvasRef}
                 width={activeProfile.screenSize}
                 height={activeProfile.screenSize}
-                className="block h-[232px] w-[232px] rounded-full sm:h-[280px] sm:w-[280px] xl:h-[316px] xl:w-[316px]"
+                className="block aspect-square w-[min(calc(100vw-88px),var(--watch-px))] rounded-full transition-all duration-200 sm:h-[var(--watch-px)] sm:w-[var(--watch-px)]"
               />
             </div>
           </div>
+
+          <p className="mt-2.5 text-[11px] font-medium text-slate-400">
+            {activeProfile.series} · {activeProfile.name} ({activeProfile.screenSize}×
+            {activeProfile.screenSize})
+          </p>
 
           {simState.isOffCourse && (
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200">
