@@ -27,6 +27,7 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
+  '.gpx': 'application/gpx+xml; charset=utf-8',
   '.woff2': 'font/woff2',
 };
 
@@ -51,7 +52,10 @@ function findChromeBinary() {
 function startStaticServer(rootDir) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
-      const urlPath = (req.url || '/').split('?')[0];
+      let urlPath = (req.url || '/').split('?')[0];
+      if (urlPath === '/he-kim-koo' || urlPath.startsWith('/he-kim-koo/')) {
+        urlPath = urlPath.slice('/he-kim-koo'.length) || '/';
+      }
       const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
       const filePath = path.join(rootDir, relPath);
       if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
@@ -220,7 +224,11 @@ async function main() {
   const skipBuild = process.argv.includes('--skip-build');
   if (!skipBuild) {
     console.log('Building web/ production bundle...');
-    execFileSync('npm', ['run', 'build'], { cwd: WEB_DIR, stdio: 'inherit' });
+    execFileSync('npm', ['run', 'build'], {
+      cwd: WEB_DIR,
+      stdio: 'inherit',
+      env: { ...process.env, VITE_BASE_PATH: './' },
+    });
   }
 
   const chromeBin = findChromeBinary();
