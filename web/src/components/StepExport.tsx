@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ChevronDown, Code2, Copy } from 'lucide-react';
+import { Check, ChevronDown, Code2, Copy, Share2 } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
 import { useI18n } from '../i18n';
 
@@ -10,6 +10,9 @@ interface StepExportProps {
   direction: 0 | 1;
   onCopy: () => void;
   copied: boolean;
+  onShare: () => void;
+  canShare: boolean;
+  shareCopied: boolean;
 }
 
 export const StepExport: React.FC<StepExportProps> = ({
@@ -19,6 +22,9 @@ export const StepExport: React.FC<StepExportProps> = ({
   direction,
   onCopy,
   copied,
+  onShare,
+  canShare,
+  shareCopied,
 }) => {
   const { t } = useI18n();
   const [showRaw, setShowRaw] = useState(false);
@@ -43,33 +49,56 @@ export const StepExport: React.FC<StepExportProps> = ({
         )}
       </div>
 
-      {/* Primary Copy CTA (desktop only; mobile uses the fixed bottom MobileStickyBar) */}
-      <button
-        type="button"
-        onClick={onCopy}
-        disabled={!hasCode}
-        className={`hidden h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all lg:flex ${
-          copied
-            ? 'bg-emerald-700 text-white shadow-xs'
-            : hasCode
-              ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 active:scale-[0.99]'
-              : 'cursor-not-allowed bg-slate-100 text-slate-400'
-        }`}
-      >
-        {copied ? (
-          <>
-            <Check className="h-4 w-4" />
-            <span>{t.stepExport.copiedToClipboard}</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-4 w-4" />
-            <span>
-              {isNoRoute ? t.stepExport.noCodeNeeded : t.stepExport.copyRouteCode}
-            </span>
-          </>
-        )}
-      </button>
+      {/* Primary Copy CTA + Share Button (desktop only; mobile uses MobileStickyBar) */}
+      <div className="hidden items-center gap-2 lg:flex">
+        <button
+          type="button"
+          onClick={onCopy}
+          disabled={!hasCode}
+          className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all ${
+            copied
+              ? 'bg-emerald-700 text-white shadow-xs'
+              : hasCode
+                ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 active:scale-[0.99]'
+                : 'cursor-not-allowed bg-slate-100 text-slate-400'
+          }`}
+        >
+          {copied ? (
+            <>
+              <Check className="h-4 w-4" />
+              <span>{t.stepExport.copiedToClipboard}</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-4 w-4" />
+              <span className="truncate">
+                {isNoRoute ? t.stepExport.noCodeNeeded : t.stepExport.copyRouteCode}
+              </span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onShare}
+          disabled={!canShare}
+          aria-label={shareCopied ? t.header.shareCopied : t.header.shareAriaLabel}
+          title={shareCopied ? t.header.shareCopied : t.header.shareTitle}
+          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-all ${
+            shareCopied
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+              : canShare
+                ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]'
+                : 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
+          }`}
+        >
+          {shareCopied ? (
+            <Check className="h-4 w-4 text-emerald-600" />
+          ) : (
+            <Share2 className="h-4 w-4" />
+          )}
+        </button>
+      </div>
 
       {/* Concise 1-line Garmin Connect hint */}
       <p className="text-left text-xs text-slate-500 lg:mt-3 lg:text-center">

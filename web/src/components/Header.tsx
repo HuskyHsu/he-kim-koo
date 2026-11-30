@@ -8,9 +8,10 @@ const GITHUB_REPO_URL = 'https://github.com/HuskyHsu/he-kim-koo';
 
 interface HeaderProps {
   onOpenGuide: () => void;
+  onResetHome: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenGuide }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenGuide, onResetHome }) => {
   const { locale, t, setLocale } = useI18n();
   const [langOpen, setLangOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
@@ -48,8 +49,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenGuide }) => {
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
         {/* Brand Lockup */}
-        <div
-          className="flex min-w-0 items-center gap-1.5 sm:gap-2"
+        <button
+          type="button"
+          onClick={onResetHome}
+          className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg text-left transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/20 sm:gap-2"
           title={t.header.brandTitle}
         >
           <img
@@ -65,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenGuide }) => {
               {t.header.brandSubtitle}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Right Actions */}
         <div className="flex shrink-0 items-center gap-2">

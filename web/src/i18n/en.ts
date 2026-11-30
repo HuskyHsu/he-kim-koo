@@ -9,6 +9,9 @@ export const en = {
     githubTitle: 'View source on GitHub',
     garminStoreAriaLabel: 'Garmin Connect IQ Store',
     garminStoreTitle: 'Install DataField on Garmin Connect IQ',
+    shareAriaLabel: 'Copy shareable route link',
+    shareTitle: 'Copy shareable route link',
+    shareCopied: 'Link copied!',
     setupGuide: 'Setup Guide',
     guideShort: 'Guide',
     languageMenuAriaLabel: 'Select language',
@@ -23,6 +26,7 @@ export const en = {
     dropTitle: 'Drop your GPX file to load',
     dropSubtitle: 'Supports .gpx tracks and .txt encoded polylines',
     pastedPolylineName: 'Pasted Polyline',
+    sharedRouteName: 'Shared Route',
     importedRouteName: 'Imported Route',
     errors: {
       invalidPolylineDecode: 'Could not decode a valid route from that polyline string.',

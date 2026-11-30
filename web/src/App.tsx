@@ -23,7 +23,8 @@ import {
 } from './lib/gpx-engine';
 import { Header } from './components/Header';
 import { trackEvent } from './lib/analytics';
-import { useI18n } from './i18n';
+import { buildShareUrl, parseShareParams } from './lib/route-share';
+import { buildSearchWithLocale, useI18n } from './i18n';
 import { StepImport } from './components/StepImport';
 import { StepConfigure } from './components/StepConfigure';
 import { StepExport } from './components/StepExport';
@@ -61,7 +62,7 @@ async function buildRouteFromSample(
 }
 
 export function App() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [activeProfileId, setActiveProfileId] = useState<string>(DEFAULT_WATCH_PROFILE.id);
   const activeProfile = useMemo(
     () => getWatchProfileById(activeProfileId),
@@ -75,9 +76,11 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'map' | 'watch'>('map');
   const [guideOpen, setGuideOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [windowDragging, setWindowDragging] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
   const dragCounterRef = useRef(0);
 
   // Ordered points (Forward or Reverse) — single source of truth for Route Code & Watch Preview
@@ -114,7 +117,7 @@ export function App() {
     setSimDebug((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  // Fetch sample routes manifest & default sample GPX on mount
+  // Fetch sample routes manifest & resolve initial route (from query string or default)
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -122,7 +125,41 @@ export function App() {
         const routes = await fetchSampleRoutes();
         if (cancelled) return;
         setSampleRoutes(routes);
-        const initialSample = routes[0];
+
+        const shared =
+          typeof window !== 'undefined' ? parseShareParams(window.location.search) : null;
+
+        if (shared?.type === 'polyline') {
+          const decoded = decodeGooglePolyline(shared.polyline);
+          if (decoded.length >= 2) {
+            const simpPoints =
+              decoded.length > DEFAULT_WATCH_PROFILE.maxPoints
+                ? smartSimplifyRoute(decoded, 100, DEFAULT_WATCH_PROFILE.maxPoints)
+                : decoded;
+            if (!cancelled) {
+              setRoute({
+                id: `shared-${Date.now()}`,
+                name: shared.name ?? t.app.sharedRouteName,
+                source: 'polyline',
+                origPoints: decoded,
+                simpPoints,
+                distanceMeters: calcTotalDistanceMeters(decoded),
+              });
+            }
+            return;
+          }
+        }
+
+        const matchedSample =
+          shared?.type === 'sample'
+            ? routes.find((s) => s.id === shared.sampleId)
+            : undefined;
+        const initialSample = matchedSample ?? routes[0];
+
+        if (matchedSample && shared?.type === 'sample' && shared.direction === 1) {
+          setSettings((prev) => ({ ...prev, routeDirection: 1 }));
+        }
+
         if (initialSample) {
           const initialRoute = await buildRouteFromSample(
             initialSample,
@@ -139,7 +176,16 @@ export function App() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const clearShareParamsFromUrl = useCallback(() => {
+    const cleanSearch = buildSearchWithLocale('', locale);
+    const nextUrl = `${window.location.pathname}${cleanSearch}`;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [locale]);
 
   const handleSelectSample = useCallback(
     async (sampleId: string) => {
@@ -148,13 +194,14 @@ export function App() {
       try {
         setImportError(null);
         const nextRoute = await buildRouteFromSample(sample, activeProfile.maxPoints);
+        clearShareParamsFromUrl();
         setRoute(nextRoute);
         trackEvent('select_sample_route', { sample_id: sampleId });
       } catch {
         setImportError(t.app.errors.readFailed);
       }
     },
-    [sampleRoutes, activeProfile.maxPoints, t],
+    [sampleRoutes, activeProfile.maxPoints, clearShareParamsFromUrl, t],
   );
 
   const handleImportPolyline = useCallback(
@@ -170,6 +217,7 @@ export function App() {
             ? smartSimplifyRoute(decoded, 100, activeProfile.maxPoints)
             : decoded;
         setImportError(null);
+        clearShareParamsFromUrl();
         setRoute({
           id: `polyline-${Date.now()}`,
           name: t.app.pastedPolylineName,
@@ -183,7 +231,7 @@ export function App() {
         setImportError(t.app.errors.invalidPolylineText);
       }
     },
-    [activeProfile.maxPoints, t],
+    [activeProfile.maxPoints, clearShareParamsFromUrl, t],
   );
 
   const handleImportFile = useCallback(
@@ -208,6 +256,7 @@ export function App() {
           }
           const simpPoints = smartSimplifyRoute(origPoints, 100, activeProfile.maxPoints);
           setImportError(null);
+          clearShareParamsFromUrl();
           setRoute({
             id: `gpx-${Date.now()}`,
             name: baseName,
@@ -228,6 +277,7 @@ export function App() {
               ? smartSimplifyRoute(decoded, 100, activeProfile.maxPoints)
               : decoded;
           setImportError(null);
+          clearShareParamsFromUrl();
           setRoute({
             id: `txt-${Date.now()}`,
             name: baseName,
@@ -244,7 +294,7 @@ export function App() {
       };
       reader.readAsText(file);
     },
-    [activeProfile.maxPoints, t],
+    [activeProfile.maxPoints, clearShareParamsFromUrl, t],
   );
 
   const handleCopyRouteCode = useCallback(
@@ -277,6 +327,57 @@ export function App() {
     },
     [routeCode, settings.routeDirection, t],
   );
+
+  const handleShareRoute = useCallback(async () => {
+    if (!route) return;
+    const shareUrl = buildShareUrl({
+      currentHref: window.location.href,
+      locale,
+      route,
+      routeCode,
+      direction: settings.routeDirection,
+    });
+    window.history.replaceState(null, '', shareUrl);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setShareCopied(true);
+      trackEvent('share_route', {
+        source: route.source,
+        has_polyline: route.source !== 'sample' && !route.isNoRoute,
+      });
+      if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      setImportError(t.app.errors.copyFailed);
+    }
+  }, [route, locale, routeCode, settings.routeDirection, t]);
+
+  const handleResetHome = useCallback(async () => {
+    clearShareParamsFromUrl();
+    setImportError(null);
+    setSettings((prev) => ({ ...prev, routeDirection: 0 }));
+    const defaultSample = sampleRoutes[0];
+    if (defaultSample) {
+      try {
+        const nextRoute = await buildRouteFromSample(defaultSample, activeProfile.maxPoints);
+        setRoute(nextRoute);
+      } catch (err) {
+        console.error('Failed to reset default sample route:', err);
+      }
+    }
+    trackEvent('reset_home');
+  }, [clearShareParamsFromUrl, sampleRoutes, activeProfile.maxPoints]);
 
   // Full-window drag & drop support
   useEffect(() => {
@@ -318,6 +419,7 @@ export function App() {
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
     };
   }, []);
 
@@ -328,6 +430,7 @@ export function App() {
           setGuideOpen(true);
           trackEvent('open_setup_guide');
         }}
+        onResetHome={handleResetHome}
       />
 
       {/* Main Workbench:
@@ -369,6 +472,9 @@ export function App() {
                 direction={settings.routeDirection}
                 onCopy={() => handleCopyRouteCode('desktop')}
                 copied={copied}
+                onShare={handleShareRoute}
+                canShare={Boolean(route)}
+                shareCopied={shareCopied}
               />
             </div>
           </div>
@@ -459,6 +565,9 @@ export function App() {
         onCopy={() => handleCopyRouteCode('mobile_sticky')}
         copied={copied}
         hasRouteCode={routeCode.length > 0}
+        onShare={handleShareRoute}
+        canShare={Boolean(route)}
+        shareCopied={shareCopied}
       />
 
       <SetupGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />

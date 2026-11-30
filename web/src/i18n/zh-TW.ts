@@ -11,6 +11,9 @@ export const zhTW: Translations = {
     githubTitle: '在 GitHub 上檢視原始碼',
     garminStoreAriaLabel: 'Garmin Connect IQ 商店',
     garminStoreTitle: '前往 Garmin Connect IQ 下載手錶資料欄位',
+    shareAriaLabel: '複製分享路線連結',
+    shareTitle: '複製分享路線連結',
+    shareCopied: '已複製連結！',
     setupGuide: '使用說明',
     guideShort: '說明',
     languageMenuAriaLabel: '選擇語言',
@@ -25,6 +28,7 @@ export const zhTW: Translations = {
     dropTitle: '放開以載入您的 GPX 檔案',
     dropSubtitle: '支援 .gpx 軌跡檔與 .txt 編碼 Polyline',
     pastedPolylineName: '貼上的 Polyline',
+    sharedRouteName: '分享的路線',
     importedRouteName: '匯入的路線',
     errors: {
       invalidPolylineDecode: '無法從此 Polyline 字串解碼出有效路線。',
