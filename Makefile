@@ -1,4 +1,4 @@
-.PHONY: all prg iq clean key web help
+.PHONY: all prg iq clean key web screenshots help
 
 # Default target builds both PRG and IQ
 all:
@@ -16,6 +16,10 @@ iq:
 web:
 	cd web && npm run dev -- --host
 
+# Capture updated desktop & mobile web screenshots into store-assets/
+screenshots:
+	node scripts/capture-web-screenshots.mjs
+
 # Remove compiled artifacts
 clean:
 	@./scripts/build.sh clean
@@ -26,7 +30,7 @@ key:
 
 help:
 	@./scripts/build.sh help
-	@echo "  make web    - Launch web companion workstation (http://localhost:8080)"
-	@echo "  make web    - Launch web React/MapLibre workstation (Vite dev server)"
+	@echo "  make web         - Launch web React/MapLibre companion (Vite dev server)"
+	@echo "  make screenshots - Capture desktop & mobile web screenshots into store-assets/"
 
 
