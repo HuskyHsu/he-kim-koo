@@ -23,15 +23,15 @@
 
     @keyframes firefly-hover {
       0%, 100% {
-        transform: translateY(5px) rotate(-1deg);
+        transform: translate(-5px, 6px) rotate(-1.5deg);
       }
-      50% {
-        transform: translateY(-7px) rotate(1.2deg);
+      58% {
+        transform: translate(6px, -8px) rotate(1.5deg);
       }
     }
 
     .wing-upper {
-      animation: wing-flap-upper 1.8s ease-in-out infinite;
+      animation: wing-flap-upper 1s ease-in-out infinite;
       transform-origin: 325px 175px;
     }
 
@@ -45,7 +45,7 @@
     }
 
     .wing-lower {
-      animation: wing-flap-lower 1.8s ease-in-out infinite;
+      animation: wing-flap-lower 1s ease-in-out infinite;
       transform-origin: 350px 205px;
     }
 
@@ -59,7 +59,7 @@
     }
 
     .wing-accent {
-      animation: wing-flap-lower 1.8s ease-in-out infinite;
+      animation: wing-flap-lower 1s ease-in-out infinite;
       transform-origin: 345px 190px;
     }
 
@@ -98,12 +98,16 @@
 
     @keyframes lantern-pulse {
       0%, 100% {
-        opacity: 0.4;
-        transform: scale(0.9);
+        opacity: 0.35;
+        transform: scale(0.88);
       }
-      35%, 65% {
-        opacity: 0.95;
-        transform: scale(1.18);
+      45% {
+        opacity: 0.55;
+        transform: scale(0.98);
+      }
+      60%, 72% {
+        opacity: 1;
+        transform: scale(1.22);
       }
     }
 
@@ -113,29 +117,30 @@
 
     @keyframes tip-glow {
       0%, 100% {
-        opacity: 0.8;
+        opacity: 0.72;
       }
-      35%, 65% {
+      58%, 74% {
         opacity: 1;
       }
     }
 
-    /* Flowing-water trail reveal from 0 along the S-curve */
+    .trail-base {
+      opacity: 0.26;
+    }
+
+    /* Bioluminescent light wave traveling from far end into the firefly's tail */
     .trail-mask-stroke {
-      stroke-dasharray: 102;
-      stroke-dashoffset: 102;
+      stroke-dasharray: 46 110;
+      stroke-dashoffset: 46;
       animation: trail-flow-draw 4s cubic-bezier(0.35, 0, 0.25, 1) infinite;
     }
 
     @keyframes trail-flow-draw {
       0% {
-        stroke-dashoffset: 102;
+        stroke-dashoffset: 46;
       }
-      58%, 85% {
-        stroke-dashoffset: 0;
-      }
-      100% {
-        stroke-dashoffset: 0;
+      68%, 100% {
+        stroke-dashoffset: -102;
       }
     }
 
@@ -147,24 +152,24 @@
       0% {
         opacity: 0;
       }
-      8%, 76% {
+      10%, 62% {
         opacity: 1;
       }
-      95%, 100% {
+      76%, 100% {
         opacity: 0;
       }
     }
 
     .spark-1 {
-      animation: spark-pop 4s ease-out infinite;
+      animation: spark-pop 4s ease-out 1s infinite;
     }
 
     .spark-2 {
-      animation: spark-pop 4s ease-out 0.65s infinite;
+      animation: spark-pop 4s ease-out 0.5s infinite;
     }
 
     .spark-3 {
-      animation: spark-pop 4s ease-out 1.25s infinite;
+      animation: spark-pop 4s ease-out infinite;
     }
 
     @keyframes spark-pop {
@@ -202,11 +207,17 @@
       <stop offset="1" stop-color="#31A901"/>
     </linearGradient>
 
+    <path
+      id="trailShape"
+      d="M347.69 245.773C322.13 284.405 280.801 306.751 240.992 313.704C258.26 320.854 268.945 328.004 268.945 335.452C268.945 345.283 251.771 348.759 226.219 352.336C128.257 363.757 76 385.607 76 412.128C76 441.03 149.277 465.262 227.077 459.008C183.946 454.539 145.026 431.797 145.026 412.128C145.026 385.017 203.827 370.12 269.117 357.705C342.495 343.506 389.698 296.424 384.628 240C373.147 243.476 359.67 245.562 347.791 245.76L347.69 245.773Z"
+      fill="url(#paint2_linear_159_2)"
+    />
+
     <mask id="trailFlowMask">
       <path
         class="trail-mask-stroke"
         pathLength="100"
-        d="M368 238 C345 315 295 344 240 353 C160 366 108 386 108 414 C108 438 165 456 232 459"
+        d="M232 459 C165 456 108 438 108 414 C108 386 160 366 240 353 C295 344 345 315 368 238"
         stroke="#FFFFFF"
         stroke-width="96"
         stroke-linecap="round"
@@ -215,9 +226,12 @@
     </mask>
   </defs>
 
-  <!-- Flowing bioluminescent trail left behind by the firefly -->
+  <!-- Persistent dim base trail + traveling bioluminescent wave -->
+  <g class="trail-base">
+    <use href="#trailShape" />
+  </g>
   <g class="trail-wake" mask="url(#trailFlowMask)">
-    <path d="M347.69 245.773C322.13 284.405 280.801 306.751 240.992 313.704C258.26 320.854 268.945 328.004 268.945 335.452C268.945 345.283 251.771 348.759 226.219 352.336C128.257 363.757 76 385.607 76 412.128C76 441.03 149.277 465.262 227.077 459.008C183.946 454.539 145.026 431.797 145.026 412.128C145.026 385.017 203.827 370.12 269.117 357.705C342.495 343.506 389.698 296.424 384.628 240C373.147 243.476 359.67 245.562 347.791 245.76L347.69 245.773Z" fill="url(#paint2_linear_159_2)"/>
+    <use href="#trailShape" />
   </g>
 
   <circle class="spark-1" cx="316" cy="316" r="5" fill="#E0FFAD" />
