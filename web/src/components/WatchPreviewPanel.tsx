@@ -160,7 +160,11 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
           type="button"
           role="switch"
           aria-checked={checked}
-          onClick={() => onChangeSettings({ [key]: !checked })}
+          onClick={() => {
+            const next = !checked;
+            onChangeSettings({ [key]: next });
+            trackEvent('toggle_watch_display_option', { option: key, enabled: next });
+          }}
           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
             checked ? 'bg-emerald-600' : 'bg-slate-200'
           }`}
@@ -337,7 +341,10 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               type="button"
               role="tab"
               aria-selected={controlTab === 'display'}
-              onClick={() => setControlTab('display')}
+              onClick={() => {
+                setControlTab('display');
+                trackEvent('switch_watch_control_tab', { tab: 'display' });
+              }}
               className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all ${
                 controlTab === 'display'
                   ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
@@ -351,7 +358,10 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               type="button"
               role="tab"
               aria-selected={controlTab === 'simulator'}
-              onClick={() => setControlTab('simulator')}
+              onClick={() => {
+                setControlTab('simulator');
+                trackEvent('switch_watch_control_tab', { tab: 'simulator' });
+              }}
               className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all ${
                 controlTab === 'simulator'
                   ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
@@ -406,7 +416,10 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                       <button
                         key={preset}
                         type="button"
-                        onClick={() => onChangeSettings({ mapRange: preset })}
+                        onClick={() => {
+                          onChangeSettings({ mapRange: preset });
+                          trackEvent('select_watch_map_range_preset', { range_m: preset });
+                        }}
                         className={`rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors ${
                           settings.mapRange === preset
                             ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
@@ -445,7 +458,10 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                     <button
                       key={spd}
                       type="button"
-                      onClick={() => onChangeDebug({ speed: spd })}
+                      onClick={() => {
+                        onChangeDebug({ speed: spd });
+                        trackEvent('change_simulator_speed', { speed: spd });
+                      }}
                       className={`rounded-md py-1.5 text-xs font-medium tabular-nums transition-colors ${
                         debug.speed === spd
                           ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200'
@@ -469,7 +485,11 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                 <select
                   id="sim-layout-select"
                   value={debug.layoutHeight}
-                  onChange={(e) => onChangeDebug({ layoutHeight: Number(e.target.value) })}
+                  onChange={(e) => {
+                    const height = Number(e.target.value);
+                    onChangeDebug({ layoutHeight: height });
+                    trackEvent('change_simulator_layout', { layout_height: height });
+                  }}
                   className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:bg-white focus:outline-none"
                 >
                   {activeProfile.layouts.map((layout) => (
@@ -519,7 +539,12 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                       <button
                         key={preset.value}
                         type="button"
-                        onClick={() => onChangeDebug({ distanceToStartMeters: preset.value })}
+                        onClick={() => {
+                          onChangeDebug({ distanceToStartMeters: preset.value });
+                          trackEvent('select_simulator_dist_start_preset', {
+                            meters: preset.value,
+                          });
+                        }}
                         className={`rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums transition-colors ${
                           debug.distanceToStartMeters === preset.value
                             ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
@@ -549,9 +574,11 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
               <div className="border-t border-slate-100 pt-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    onChangeDebug({ deviateMeters: debug.deviateMeters > 0 ? 0 : 45 })
-                  }
+                  onClick={() => {
+                    const next = debug.deviateMeters > 0 ? 0 : 45;
+                    onChangeDebug({ deviateMeters: next });
+                    trackEvent('toggle_simulator_off_course', { enabled: next > 0 });
+                  }}
                   className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
                     debug.deviateMeters > 0
                       ? 'bg-red-600 text-white hover:bg-red-700'

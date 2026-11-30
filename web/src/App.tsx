@@ -145,6 +145,10 @@ export function App() {
                 simpPoints,
                 distanceMeters: calcTotalDistanceMeters(decoded),
               });
+              trackEvent('open_shared_route', {
+                type: 'polyline',
+                point_count: simpPoints.length,
+              });
             }
             return;
           }
@@ -156,8 +160,15 @@ export function App() {
             : undefined;
         const initialSample = matchedSample ?? routes[0];
 
-        if (matchedSample && shared?.type === 'sample' && shared.direction === 1) {
-          setSettings((prev) => ({ ...prev, routeDirection: 1 }));
+        if (matchedSample && shared?.type === 'sample') {
+          if (shared.direction === 1) {
+            setSettings((prev) => ({ ...prev, routeDirection: 1 }));
+          }
+          trackEvent('open_shared_route', {
+            type: 'sample',
+            sample_id: matchedSample.id,
+            direction: shared.direction === 1 ? 'reverse' : 'forward',
+          });
         }
 
         if (initialSample) {
@@ -328,40 +339,44 @@ export function App() {
     [routeCode, settings.routeDirection, t],
   );
 
-  const handleShareRoute = useCallback(async () => {
-    if (!route) return;
-    const shareUrl = buildShareUrl({
-      currentHref: window.location.href,
-      locale,
-      route,
-      routeCode,
-      direction: settings.routeDirection,
-    });
-    window.history.replaceState(null, '', shareUrl);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = shareUrl;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      setShareCopied(true);
-      trackEvent('share_route', {
-        source: route.source,
-        has_polyline: route.source !== 'sample' && !route.isNoRoute,
+  const handleShareRoute = useCallback(
+    async (source: 'desktop' | 'mobile_sticky') => {
+      if (!route) return;
+      const shareUrl = buildShareUrl({
+        currentHref: window.location.href,
+        locale,
+        route,
+        routeCode,
+        direction: settings.routeDirection,
       });
-      if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
-      shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2000);
-    } catch {
-      setImportError(t.app.errors.copyFailed);
-    }
-  }, [route, locale, routeCode, settings.routeDirection, t]);
+      window.history.replaceState(null, '', shareUrl);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        setShareCopied(true);
+        trackEvent('share_route', {
+          source,
+          route_source: route.source,
+          has_polyline: route.source !== 'sample' && !route.isNoRoute,
+        });
+        if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
+        shareTimerRef.current = window.setTimeout(() => setShareCopied(false), 2000);
+      } catch {
+        setImportError(t.app.errors.copyFailed);
+      }
+    },
+    [route, locale, routeCode, settings.routeDirection, t],
+  );
 
   const handleResetHome = useCallback(async () => {
     clearShareParamsFromUrl();
@@ -472,7 +487,7 @@ export function App() {
                 direction={settings.routeDirection}
                 onCopy={() => handleCopyRouteCode('desktop')}
                 copied={copied}
-                onShare={handleShareRoute}
+                onShare={() => handleShareRoute('desktop')}
                 canShare={Boolean(route)}
                 shareCopied={shareCopied}
               />
@@ -565,7 +580,7 @@ export function App() {
         onCopy={() => handleCopyRouteCode('mobile_sticky')}
         copied={copied}
         hasRouteCode={routeCode.length > 0}
-        onShare={handleShareRoute}
+        onShare={() => handleShareRoute('mobile_sticky')}
         canShare={Boolean(route)}
         shareCopied={shareCopied}
       />

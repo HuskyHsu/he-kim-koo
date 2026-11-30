@@ -541,7 +541,10 @@ export const RouteMapView: React.FC<RouteMapViewProps> = ({ route, direction }) 
         {hasTrack && (
           <button
             type="button"
-            onClick={() => fitToRoute(true)}
+            onClick={() => {
+              fitToRoute(true);
+              trackEvent('fit_map_to_route');
+            }}
             aria-label={t.routeMap.fitRouteAria}
             title={t.routeMap.fitRouteTitle}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/95 text-slate-700 shadow-xs backdrop-blur-xs transition-colors hover:bg-slate-100"

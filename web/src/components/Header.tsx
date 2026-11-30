@@ -124,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenGuide, onResetHome }) => {
               href={garminStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent('open_garmin_store')}
+              onClick={() => trackEvent('open_garmin_store', { source: 'header' })}
               aria-label={t.header.garminStoreAriaLabel}
               title={t.header.garminStoreTitle}
               className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 sm:h-9 sm:w-9"

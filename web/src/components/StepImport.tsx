@@ -147,7 +147,11 @@ export const StepImport: React.FC<StepImportProps> = ({
         {route && (
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => {
+              const next = !expanded;
+              setExpanded(next);
+              trackEvent('toggle_import_panel', { expanded: next });
+            }}
             className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             {expanded ? t.stepImport.done : t.stepImport.change}
@@ -421,6 +425,7 @@ export const StepImport: React.FC<StepImportProps> = ({
                   href="https://gpx.studio/app"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('open_gpx_studio')}
                   className="inline-flex shrink-0 items-center gap-1 font-semibold text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
                 >
                   <span>gpx.studio</span>

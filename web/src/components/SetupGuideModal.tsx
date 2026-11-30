@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, Upload, ArrowLeftRight, Smartphone, Watch, ExternalLink } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { trackEvent } from '../lib/analytics';
 import { getGarminStoreUrl } from '../lib/garmin';
 
 interface SetupGuideModalProps {
@@ -108,6 +109,7 @@ export const SetupGuideModal: React.FC<SetupGuideModalProps> = ({ open, onClose 
                   href={garminStoreUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('open_garmin_store', { source: 'setup_guide' })}
                   className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
                 >
                   <span>{t.setupGuide.installWatchAppLink}</span>
