@@ -8,6 +8,11 @@ import type {
   WatchProfile,
   WatchSettings,
 } from '../types/route';
+import {
+  type BayesianWalkState,
+  createBayesianWalkState,
+  sampleTurnDeltaRad,
+} from './free-walker';
 import { calcDistanceMeters, formatDistance } from './gpx-engine';
 
 export interface WatchSimUpdateState {
@@ -179,8 +184,7 @@ export class WatchSimulatorEngine {
   private lastSparkLat = 0;
   private lastSparkLon = 0;
   private freeWalkDistance = 0;
-  private randomWalkStepDist = 0;
-  private nextTurnDistance = 6.0;
+  private freeWalkState: BayesianWalkState = createBayesianWalkState();
   private animFrame: number | null = null;
   private lastTick = 0;
   private lastNotifyTime = 0;
@@ -501,8 +505,7 @@ export class WatchSimulatorEngine {
       this.offCourseCount = 0;
       this.previewMode = false;
       this.freeWalkDistance = 0;
-      this.randomWalkStepDist = 0;
-      this.nextTurnDistance = 4.0 + Math.random() * 5.0;
+      this.freeWalkState = createBayesianWalkState();
 
       this.simTrail = [{ lat: this.currLat, lon: this.currLon }];
       this.simSparks = [{ lat: this.currLat, lon: this.currLon }];
@@ -677,7 +680,8 @@ export class WatchSimulatorEngine {
     let diff = this.targetHeadingRad - this.renderHeadingRad;
     while (diff > Math.PI) diff -= 2 * Math.PI;
     while (diff < -Math.PI) diff += 2 * Math.PI;
-    this.renderHeadingRad += diff * 0.18;
+    const headingLerp = 1 - Math.exp(-8.0 * dt);
+    this.renderHeadingRad += diff * headingLerp;
 
     this.draw();
     this.notifyListeners(false);
@@ -688,26 +692,19 @@ export class WatchSimulatorEngine {
   };
 
   private advanceRandomWalker(distanceM: number): void {
-    this.randomWalkStepDist += distanceM;
-    if (this.randomWalkStepDist >= this.nextTurnDistance) {
-      this.randomWalkStepDist = 0;
-      this.nextTurnDistance = 4.0 + Math.random() * 5.0;
+    if (!this.manualHeading) {
+      this.freeWalkState.stepDistM += distanceM;
+      this.freeWalkState.distSinceCornerM += distanceM;
 
-      const r = Math.random();
-      let maxAngleRad = (15 * Math.PI) / 180;
-      if (r < 0.5) {
-        maxAngleRad = (15 * Math.PI) / 180;
-      } else if (r < 0.8) {
-        maxAngleRad = (90 * Math.PI) / 180;
-      } else {
-        maxAngleRad = (135 * Math.PI) / 180;
+      if (this.freeWalkState.stepDistM >= this.freeWalkState.nextDecisionDistM) {
+        const { deltaRad, nextState } = sampleTurnDeltaRad(this.freeWalkState);
+        this.freeWalkState = nextState;
+
+        let nextHeading = this.targetHeadingRad + deltaRad;
+        while (nextHeading > Math.PI) nextHeading -= 2 * Math.PI;
+        while (nextHeading < -Math.PI) nextHeading += 2 * Math.PI;
+        this.targetHeadingRad = nextHeading;
       }
-
-      const deltaRad = (Math.random() * 2 - 1) * maxAngleRad;
-      let nextHeading = this.targetHeadingRad + deltaRad;
-      while (nextHeading > Math.PI) nextHeading -= 2 * Math.PI;
-      while (nextHeading < -Math.PI) nextHeading += 2 * Math.PI;
-      this.targetHeadingRad = nextHeading;
     }
 
     const heading = this.renderHeadingRad;
@@ -1355,7 +1352,7 @@ export class WatchSimulatorEngine {
 
     // "NO ROUTE" capsule badge at top
     dc.save();
-    const topY = Math.round(h * 0.14);
+    const topY = Math.round(h * 0.19);
     const textStr = 'NO ROUTE';
     dc.font = 'bold 12px -apple-system, sans-serif';
     const textW = dc.measureText(textStr).width;
@@ -1378,6 +1375,13 @@ export class WatchSimulatorEngine {
     dc.textAlign = 'center';
     dc.textBaseline = 'middle';
     dc.fillText(textStr, cx, topY);
+    dc.restore();
+
+    // Outer compass ring & North ("N") indicator arrow
+    const ringR = Math.min(cx, cy) - 10;
+    dc.save();
+    this.drawCompassRing(dc, cx, cy, ringR, palette);
+    this.drawOuterRingArrow(dc, cx, cy, ringR, -heading, 'N', null, palette);
     dc.restore();
   }
 
@@ -1491,18 +1495,7 @@ export class WatchSimulatorEngine {
     dc.save();
 
     // 1. Outer Compass Ring & 12 o'clock Watch Heading Index Tick
-    dc.strokeStyle = palette.compassRing;
-    dc.lineWidth = 1;
-    dc.beginPath();
-    dc.arc(cx, cy, ringR, 0, Math.PI * 2);
-    dc.stroke();
-
-    dc.strokeStyle = '#ffffff';
-    dc.lineWidth = 2;
-    dc.beginPath();
-    dc.moveTo(cx, cy - ringR - 3);
-    dc.lineTo(cx, cy - ringR + 3);
-    dc.stroke();
+    this.drawCompassRing(dc, cx, cy, ringR, palette);
 
     // 2. Route thumbnail placement & scaling
     const thumbCy = Math.round(h * 0.44);
@@ -1688,75 +1681,17 @@ export class WatchSimulatorEngine {
 
       // Target Direction to Start Point pointer on outer compass ring
       const currentHeading = this.renderHeadingRad || 0.0;
-      let targetAngle = this.bearingToStart - currentHeading;
-      while (targetAngle > Math.PI) targetAngle -= 2 * Math.PI;
-      while (targetAngle < -Math.PI) targetAngle += 2 * Math.PI;
-
-      const trx = Math.sin(targetAngle);
-      const tryVec = -Math.cos(targetAngle);
-      const ttx = -tryVec;
-      const tty = trx;
-
-      const arrowTipR = ringR - 4;
-      const arrowLen = 13;
-      const arrowWingSpan = 6;
-      const arrowNotch = 4;
-
-      const tTipX = cx + trx * arrowTipR;
-      const tTipY = cy + tryVec * arrowTipR;
-      const tw1X = cx + trx * (arrowTipR - arrowLen) + ttx * arrowWingSpan;
-      const tw1Y = cy + tryVec * (arrowTipR - arrowLen) + tty * arrowWingSpan;
-      const tw2X = cx + trx * (arrowTipR - arrowLen) - ttx * arrowWingSpan;
-      const tw2Y = cy + tryVec * (arrowTipR - arrowLen) - tty * arrowWingSpan;
-      const tNotchX = cx + trx * (arrowTipR - arrowLen + arrowNotch);
-      const tNotchY = cy + tryVec * (arrowTipR - arrowLen + arrowNotch);
-
-      dc.fillStyle = palette.runnerLime;
-      dc.beginPath();
-      dc.moveTo(tTipX, tTipY);
-      dc.lineTo(tw1X, tw1Y);
-      dc.lineTo(tNotchX, tNotchY);
-      dc.lineTo(tw2X, tw2Y);
-      dc.closePath();
-      dc.fill();
-
-      dc.strokeStyle = '#ffffff';
-      dc.lineWidth = 1;
-      dc.stroke();
-
-      // Label: "START" + distance directly beneath it
       const startDistStr = formatDistance(this.distToStart);
-      const fontH1 = 11;
-      const fontH2 = 15;
-      const lineGap = 2;
-      const halfH = (fontH1 + fontH2 + lineGap) / 2;
-
-      dc.font = 'bold 11px -apple-system, sans-serif';
-      const textW1 = dc.measureText('START').width;
-      dc.font = 'bold 15px -apple-system, sans-serif';
-      const textW2 = dc.measureText(startDistStr).width;
-      const halfW = Math.max(textW1, textW2) / 2;
-
-      const textRadialSpan = Math.abs(trx) * halfW + Math.abs(tryVec) * halfH;
-      const gap = 8;
-      const arrowInnerR = arrowTipR - arrowLen;
-      const lblR = arrowInnerR - gap - textRadialSpan;
-
-      const lblBaseX = cx + trx * lblR;
-      const lblBaseY = cy + tryVec * lblR;
-      const line1Y = lblBaseY - halfH + fontH1 / 2;
-      const line2Y = lblBaseY + halfH - fontH2 / 2;
-
-      dc.textAlign = 'center';
-      dc.textBaseline = 'middle';
-
-      dc.fillStyle = palette.runnerLime;
-      dc.font = 'bold 11px -apple-system, sans-serif';
-      dc.fillText('START', lblBaseX, line1Y);
-
-      dc.fillStyle = '#ffffff';
-      dc.font = 'bold 15px -apple-system, sans-serif';
-      dc.fillText(startDistStr, lblBaseX, line2Y);
+      this.drawOuterRingArrow(
+        dc,
+        cx,
+        cy,
+        ringR,
+        this.bearingToStart - currentHeading,
+        'START',
+        startDistStr,
+        palette
+      );
     } else {
       dc.fillStyle = '#eab308';
       dc.font = 'bold 12px -apple-system, sans-serif';
@@ -1766,5 +1701,117 @@ export class WatchSimulatorEngine {
     }
 
     dc.restore();
+  }
+
+  private drawCompassRing(
+    dc: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    ringR: number,
+    palette: DisplayPalette
+  ): void {
+    dc.strokeStyle = palette.compassRing;
+    dc.lineWidth = 1;
+    dc.beginPath();
+    dc.arc(cx, cy, ringR, 0, Math.PI * 2);
+    dc.stroke();
+
+    dc.strokeStyle = '#ffffff';
+    dc.lineWidth = 2;
+    dc.beginPath();
+    dc.moveTo(cx, cy - ringR - 3);
+    dc.lineTo(cx, cy - ringR + 3);
+    dc.stroke();
+  }
+
+  private drawOuterRingArrow(
+    dc: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    ringR: number,
+    angleRad: number,
+    topLabel: string,
+    bottomLabel: string | null,
+    palette: DisplayPalette
+  ): void {
+    let targetAngle = angleRad;
+    while (targetAngle > Math.PI) targetAngle -= 2 * Math.PI;
+    while (targetAngle < -Math.PI) targetAngle += 2 * Math.PI;
+
+    const trx = Math.sin(targetAngle);
+    const tryVec = -Math.cos(targetAngle);
+    const ttx = -tryVec;
+    const tty = trx;
+
+    const arrowTipR = ringR - 4;
+    const arrowLen = 13;
+    const arrowWingSpan = 6;
+    const arrowNotch = 4;
+
+    const tTipX = cx + trx * arrowTipR;
+    const tTipY = cy + tryVec * arrowTipR;
+    const tw1X = cx + trx * (arrowTipR - arrowLen) + ttx * arrowWingSpan;
+    const tw1Y = cy + tryVec * (arrowTipR - arrowLen) + tty * arrowWingSpan;
+    const tw2X = cx + trx * (arrowTipR - arrowLen) - ttx * arrowWingSpan;
+    const tw2Y = cy + tryVec * (arrowTipR - arrowLen) - tty * arrowWingSpan;
+    const tNotchX = cx + trx * (arrowTipR - arrowLen + arrowNotch);
+    const tNotchY = cy + tryVec * (arrowTipR - arrowLen + arrowNotch);
+
+    dc.fillStyle = palette.runnerLime;
+    dc.beginPath();
+    dc.moveTo(tTipX, tTipY);
+    dc.lineTo(tw1X, tw1Y);
+    dc.lineTo(tNotchX, tNotchY);
+    dc.lineTo(tw2X, tw2Y);
+    dc.closePath();
+    dc.fill();
+
+    dc.strokeStyle = '#ffffff';
+    dc.lineWidth = 1;
+    dc.stroke();
+
+    const fontH1 = 11;
+    const fontH2 = 15;
+    const lineGap = 2;
+
+    dc.font = 'bold 11px -apple-system, sans-serif';
+    const textW1 = dc.measureText(topLabel).width;
+    let halfW = textW1 / 2;
+    let halfH = fontH1 / 2;
+
+    if (bottomLabel !== null) {
+      dc.font = 'bold 15px -apple-system, sans-serif';
+      const textW2 = dc.measureText(bottomLabel).width;
+      halfW = Math.max(textW1, textW2) / 2;
+      halfH = (fontH1 + fontH2 + lineGap) / 2;
+    }
+
+    const textRadialSpan = Math.abs(trx) * halfW + Math.abs(tryVec) * halfH;
+    const gap = 8;
+    const arrowInnerR = arrowTipR - arrowLen;
+    const lblR = arrowInnerR - gap - textRadialSpan;
+
+    const lblBaseX = cx + trx * lblR;
+    const lblBaseY = cy + tryVec * lblR;
+
+    dc.textAlign = 'center';
+    dc.textBaseline = 'middle';
+
+    if (bottomLabel !== null) {
+      const line1Y = lblBaseY - halfH + fontH1 / 2;
+      const line2Y = lblBaseY + halfH - fontH2 / 2;
+
+      dc.fillStyle = palette.runnerLime;
+      dc.font = 'bold 11px -apple-system, sans-serif';
+      dc.fillText(topLabel, lblBaseX, line1Y);
+
+      dc.fillStyle = '#ffffff';
+      dc.font = 'bold 15px -apple-system, sans-serif';
+      dc.fillText(bottomLabel, lblBaseX, line2Y);
+    } else {
+      dc.fillStyle = palette.runnerLime;
+      dc.font = 'bold 11px -apple-system, sans-serif';
+      dc.fillText(topLabel, lblBaseX, lblBaseY);
+    }
   }
 }

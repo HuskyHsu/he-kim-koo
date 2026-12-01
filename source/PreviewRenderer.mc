@@ -70,12 +70,7 @@ module PreviewRenderer {
         var ringR = (cx < cy ? cx : cy) - 10;
 
         // 1. Outer Compass Ring & 12 o'clock Watch Heading Index Tick
-        dc.setColor(0x1E293B, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(1);
-        dc.drawCircle(cx, cy, ringR);
-
-        dc.setColor(COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx, cy - ringR - 3, cx, cy - ringR + 3);
+        renderCompassRing(dc, cx, cy, ringR);
 
         // 2. Compute route thumbnail placement & scaling
         var thumbCy = (h * 0.44f).toNumber();
@@ -287,10 +282,42 @@ module PreviewRenderer {
         }
     }
 
-    function renderTargetArrow(dc as Graphics.Dc, df as RouteDataField, ringR as Number) as Void {
+    //! Draws the outer compass ring and 12 o'clock heading index tick.
+    function renderCompassRing(dc as Graphics.Dc, cx as Number, cy as Number, ringR as Number) as Void {
+        dc.setColor(0x1E293B, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        dc.drawCircle(cx, cy, ringR);
+
+        dc.setColor(COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, cy - ringR - 3, cx, cy - ringR + 3);
+    }
+
+    //! Renders Free Mode outer compass ring and North ("N") indicator arrow.
+    function renderNorthArrow(dc as Graphics.Dc, df as RouteDataField) as Void {
         var cx = df.mCenterX;
         var cy = df.mCenterY;
-        var targetAngle = df.mBearingToStart - df.mRenderHeading;
+        var ringR = (cx < cy ? cx : cy) - 10;
+        renderCompassRing(dc, cx, cy, ringR);
+        renderOuterArrow(dc, df, ringR, -df.mRenderHeading, "N", null);
+    }
+
+    function renderTargetArrow(dc as Graphics.Dc, df as RouteDataField, ringR as Number) as Void {
+        var startDistStr = formatDistance(df.mDistToStart.toFloat());
+        renderOuterArrow(dc, df, ringR, df.mBearingToStart - df.mRenderHeading, "START", startDistStr);
+    }
+
+    //! Draws an outer-ring directional arrow with a primary label and optional secondary label.
+    function renderOuterArrow(
+        dc as Graphics.Dc,
+        df as RouteDataField,
+        ringR as Number,
+        angleRad as Float,
+        topLabel as String,
+        bottomLabel as String?
+    ) as Void {
+        var cx = df.mCenterX;
+        var cy = df.mCenterY;
+        var targetAngle = angleRad;
         while (targetAngle > PI) { targetAngle -= TWO_PI; }
         while (targetAngle < -PI) { targetAngle += TWO_PI; }
 
@@ -327,14 +354,20 @@ module PreviewRenderer {
         dc.drawLine(tNotchX, tNotchY, tw2X, tw2Y);
         dc.drawLine(tw2X, tw2Y, tTipX, tTipY);
 
-        // Label for target direction arrow: "START" with distance to start
-        var startDistStr = formatDistance(df.mDistToStart.toFloat());
         var fontH1 = dc.getFontHeight(Graphics.FONT_XTINY);
-        var fontH2 = dc.getFontHeight(Graphics.FONT_TINY);
-        var textW1 = dc.getTextWidthInPixels("START", Graphics.FONT_XTINY);
-        var textW2 = dc.getTextWidthInPixels(startDistStr, Graphics.FONT_TINY);
-        var halfW = ((textW1 > textW2) ? textW1 : textW2) / 2.0f;
-        var halfH = (fontH1 + fontH2 + 2) / 2.0f;
+        var textW1 = dc.getTextWidthInPixels(topLabel, Graphics.FONT_XTINY);
+        var halfW = textW1 / 2.0f;
+        var halfH = fontH1 / 2.0f;
+        var fontH2 = 0;
+
+        if (bottomLabel != null) {
+            fontH2 = dc.getFontHeight(Graphics.FONT_TINY);
+            var textW2 = dc.getTextWidthInPixels(bottomLabel, Graphics.FONT_TINY);
+            if (textW2 / 2.0f > halfW) {
+                halfW = textW2 / 2.0f;
+            }
+            halfH = (fontH1 + fontH2 + 2) / 2.0f;
+        }
 
         var absTdx = (tdx < 0.0f) ? -tdx : tdx;
         var absTdy = (tdy < 0.0f) ? -tdy : tdy;
@@ -344,9 +377,12 @@ module PreviewRenderer {
         var lblBaseY = (cy + tdy * lblR).toNumber();
 
         dc.setColor(COLOR_LIME, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(lblBaseX, (lblBaseY - halfH + (fontH1 / 2.0f)).toNumber(), Graphics.FONT_XTINY, "START", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        dc.setColor(COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(lblBaseX, (lblBaseY + halfH - (fontH2 / 2.0f)).toNumber(), Graphics.FONT_TINY, startDistStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (bottomLabel != null) {
+            dc.drawText(lblBaseX, (lblBaseY - halfH + (fontH1 / 2.0f)).toNumber(), Graphics.FONT_XTINY, topLabel, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.setColor(COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(lblBaseX, (lblBaseY + halfH - (fontH2 / 2.0f)).toNumber(), Graphics.FONT_TINY, bottomLabel, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else {
+            dc.drawText(lblBaseX, lblBaseY, Graphics.FONT_XTINY, topLabel, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 }

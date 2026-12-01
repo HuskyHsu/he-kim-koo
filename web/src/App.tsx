@@ -207,6 +207,9 @@ export function App() {
         const nextRoute = await buildRouteFromSample(sample, activeProfile.maxPoints);
         clearShareParamsFromUrl();
         setRoute(nextRoute);
+        if (nextRoute.isNoRoute) {
+          setActiveTab('watch');
+        }
         trackEvent('select_sample_route', { sample_id: sampleId });
       } catch {
         setImportError(t.app.errors.readFailed);

@@ -1062,6 +1062,7 @@ class RouteDataField extends WatchUi.DataField {
             renderSparks(dc, cx, cy, sinH, cosH, zoomScale);
             renderRunnerCursor(dc, cx, cy);
             renderNoRouteCapsule(dc, cx, h);
+            PreviewRenderer.renderNorthArrow(dc, self);
 
             if (!mHasGps) {
                 dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
@@ -1502,7 +1503,7 @@ class RouteDataField extends WatchUi.DataField {
         PreviewRenderer.drawPillCapsule(
             dc,
             cx,
-            (h * 0.14f).toNumber(),
+            (h * 0.19f).toNumber(),
             Graphics.FONT_XTINY,
             isInvalid ? "INVALID ROUTE" : "NO ROUTE",
             20,
