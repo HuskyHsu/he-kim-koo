@@ -230,8 +230,8 @@ jobs:
               fsha=$(sha256sum "$f" | awk '{print $1}')
               echo "| \`$fname\` | \`$fmd5\` | \`$fsha\` |"
             done
-          } > ./bin/checksums.md
-          cat ./bin/checksums.md >> "$GITHUB_STEP_SUMMARY"
+          } > "$RUNNER_TEMP/checksums.md"
+          cat "$RUNNER_TEMP/checksums.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload private CI Artifact (.iq & .prg)
         if: steps.pkg.outputs.channel != 'release'
@@ -248,7 +248,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          body_path: ./bin/checksums.md
+          body_path: ${{ runner.temp }}/checksums.md
           files: |
             ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.iq
             ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.prg
