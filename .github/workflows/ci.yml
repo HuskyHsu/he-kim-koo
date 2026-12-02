@@ -132,7 +132,7 @@ jobs:
           RELEASE_APP_ID: ${{ vars.GARMIN_RELEASE_APP_ID || secrets.GARMIN_RELEASE_APP_ID }}
         run: |
           python3 - <<'PY'
-          import os, re
+          import glob, os, re
 
           ref = os.environ.get("GITHUB_REF", "")
           run_num = os.environ.get("GITHUB_RUN_NUMBER", "1")
@@ -166,11 +166,20 @@ jobs:
               pkg_label = f"release-{safe_tag}"
           else:
               manifest = set_app_attr(manifest, "version", f"1.0.{run_num}")
-              with open("resources/strings/strings.xml", "r", encoding="utf-8") as sf:
-                  strings_xml = sf.read()
-              strings_xml = strings_xml.replace(">He-Kim-Koo</string>", ">He-Kim-Koo (Beta)</string>", 1)
-              with open("resources/strings/strings.xml", "w", encoding="utf-8") as sf:
-                  sf.write(strings_xml)
+              for sf_path in sorted(glob.glob("resources*/**/strings.xml", recursive=True)):
+                  with open(sf_path, "r", encoding="utf-8") as sf:
+                      strings_xml = sf.read()
+                  updated_xml, count = re.subn(
+                      r'(<string\b[^>]*\bid="AppName"[^>]*>)([^<]+)(</string>)',
+                      r'\g<1>\g<2> (Beta)\g<3>',
+                      strings_xml,
+                      count=1,
+                  )
+                  if count != 1:
+                      raise SystemExit(f"::error::Failed to update AppName in {sf_path}")
+                  with open(sf_path, "w", encoding="utf-8") as sf:
+                      sf.write(updated_xml)
+                  print(f"Updated AppName in {sf_path}")
               channel = "beta"
               pkg_label = "beta"
 
