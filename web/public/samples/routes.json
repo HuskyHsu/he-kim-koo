@@ -14,6 +14,20 @@
     }
   },
   {
+    "id": "ntu-dachshund",
+    "gpxUrl": "samples/NTU-dachshund.gpx",
+    "translations": {
+      "en": {
+        "name": "NTU Dachshund",
+        "description": "NTU campus dachshund loop"
+      },
+      "zh-TW": {
+        "name": "台大臘腸狗",
+        "description": "台大校園臘腸狗路線"
+      }
+    }
+  },
+  {
     "id": "no-route",
     "isNoRoute": true,
     "translations": {
