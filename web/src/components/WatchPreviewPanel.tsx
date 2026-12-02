@@ -216,6 +216,7 @@ export const WatchPreviewPanel: React.FC<WatchPreviewPanelProps> = ({
                   {group.profiles.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
+                      {p.displayType === 'MIP' ? ' · MIP' : ''}
                       {p.status === 'preview' ? t.watchPreview.previewSuffix : ''}
                     </option>
                   ))}

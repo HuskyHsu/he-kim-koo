@@ -159,17 +159,17 @@ make all        # 同時編譯 .prg 與 .iq
 
 ## 支援錶款
 
-於 [manifest.xml](manifest.xml) 宣告支援（`minApiLevel="3.2.0"`，共 **24 款圓形 AMOLED 錶款**）：
+於 [manifest.xml](manifest.xml) 宣告支援（`minApiLevel="3.2.0"`，共 **29 款圓形錶款** — 24 款 AMOLED + 5 款 MIP）：
 
 - **Venu 與 Vivoactive 系列（9 款）：** `venu2`、`venu2plus`、`venu2s`、`venu3`、`venu3s`、`venu441mm`、`venu445mm`、`vivoactive5`、`vivoactive6`
-- **Forerunner 系列（8 款）：** `fr165`、`fr165m`、`fr265`、`fr265s`、`fr57042mm`、`fr57047mm`、`fr965`、`fr970`
+- **Forerunner 系列（13 款）：** `fr165`、`fr165m`、`fr255`、`fr255m`、`fr255s`、`fr255sm`、`fr265`、`fr265s`、`fr57042mm`、`fr57047mm`、`fr955`、`fr965`、`fr970`
 - **Epix 與 Fenix 系列（7 款）：** `epix2`、`epix2pro42mm`、`epix2pro47mm`、`epix2pro51mm`、`fenix843mm`、`fenix847mm`、`fenix8pro47mm`
 
 ## 專案結構
 
 ```text
 he-kim-koo/
-├── manifest.xml                        # Connect IQ 設定檔（24 款 AMOLED 裝置、eng + zht）
+├── manifest.xml                        # Connect IQ 設定檔（29 款支援裝置、eng + zht）
 ├── monkey.jungle                       # 建置設定（繁中語系與各裝置圖示路徑）
 ├── Makefile                            # 常用指令：prg、iq、all、web、clean、key
 ├── he-kim-koo.svg                      # 品牌向量 Logo
@@ -181,7 +181,7 @@ he-kim-koo/
 │   ├── PreviewRenderer.mc              # 全路線縮圖與起點指引繪製
 │   └── RouteTests.mc                   # Monkey C 單元測試
 ├── resources/                          # 基礎資源（70x70 圖示、設定檔、英文語系）
-├── resources-variants/                 # 變體資源（54–65px 各尺寸圖示與繁中語系）
+├── resources-variants/                 # 變體資源（40–65px 各尺寸圖示與繁中語系）
 ├── web/                                # 網頁端工具（React 19, Vite, Tailwind, MapLibre GL）
 │   ├── src/components/                 # 三步驟轉換器、MapLibre 地圖與 1:1 手錶模擬器
 │   ├── src/data/                       # 精選 GPX 路線庫與手錶規格定義

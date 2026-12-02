@@ -159,17 +159,17 @@ make all        # Build both .prg and .iq
 
 ## Supported Devices
 
-Declared in [manifest.xml](manifest.xml) (`minApiLevel="3.2.0"`, **24 round AMOLED models**):
+Declared in [manifest.xml](manifest.xml) (`minApiLevel="3.2.0"`, **29 round models** — 24 AMOLED + 5 MIP):
 
 - **Venu & Vivoactive (9):** `venu2`, `venu2plus`, `venu2s`, `venu3`, `venu3s`, `venu441mm`, `venu445mm`, `vivoactive5`, `vivoactive6`
-- **Forerunner (8):** `fr165`, `fr165m`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr965`, `fr970`
+- **Forerunner (13):** `fr165`, `fr165m`, `fr255`, `fr255m`, `fr255s`, `fr255sm`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr955`, `fr965`, `fr970`
 - **Epix & Fenix (7):** `epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix843mm`, `fenix847mm`, `fenix8pro47mm`
 
 ## Repository Structure
 
 ```text
 he-kim-koo/
-├── manifest.xml                        # Connect IQ manifest (24 AMOLED devices, eng + zht)
+├── manifest.xml                        # Connect IQ manifest (29 devices, eng + zht)
 ├── monkey.jungle                       # Build config (zht strings & per-device icon paths)
 ├── Makefile                            # Targets: prg, iq, all, web, clean, key
 ├── he-kim-koo.svg                      # Brand vector logo
@@ -181,7 +181,7 @@ he-kim-koo/
 │   ├── PreviewRenderer.mc              # Full-route thumbnail & start guidance renderer
 │   └── RouteTests.mc                   # Monkey C unit tests
 ├── resources/                          # Base resources (70x70 icon, settings, eng strings)
-├── resources-variants/                 # Variant resources (54–65px icons & zht strings)
+├── resources-variants/                 # Variant resources (40–65px icons & zht strings)
 ├── web/                                # Web Companion (React 19, Vite, Tailwind, MapLibre GL)
 │   ├── src/components/                 # 3-step converter, MapLibre view, 1:1 watch simulator
 │   ├── src/data/                       # Preset GPX routes & watch profiles

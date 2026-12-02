@@ -4,6 +4,12 @@ project.manifest = manifest.xml
 base.lang.zht = $(base.lang.zht);resources-variants/zht
 
 # Per-device launcher icon sizes (default resources/ is 70x70 for venu2/venu2plus/venu3/venu3s)
+fr255.resourcePath = $(fr255.resourcePath);resources-variants/icons/40
+fr255m.resourcePath = $(fr255m.resourcePath);resources-variants/icons/40
+fr255s.resourcePath = $(fr255s.resourcePath);resources-variants/icons/40
+fr255sm.resourcePath = $(fr255sm.resourcePath);resources-variants/icons/40
+fr955.resourcePath = $(fr955.resourcePath);resources-variants/icons/40
+
 fr165.resourcePath = $(fr165.resourcePath);resources-variants/icons/54
 fr165m.resourcePath = $(fr165m.resourcePath);resources-variants/icons/54
 fr57042mm.resourcePath = $(fr57042mm.resourcePath);resources-variants/icons/54

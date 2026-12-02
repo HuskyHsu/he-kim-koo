@@ -18,11 +18,12 @@ function buildLayouts(screenSize: number): WatchLayoutOption[] {
   ];
 }
 
-function createAmoledProfile(
+function createRoundProfile(
   id: string,
   name: string,
   series: WatchSeries,
-  screenSize: 360 | 390 | 416 | 454,
+  screenSize: 218 | 260 | 360 | 390 | 416 | 454,
+  displayType: 'AMOLED' | 'MIP',
 ): WatchProfile {
   return {
     id,
@@ -31,14 +32,32 @@ function createAmoledProfile(
     status: 'active',
     screenSize,
     shape: 'round',
-    displayType: 'AMOLED',
+    displayType,
     maxPoints: 150,
     layouts: buildLayouts(screenSize),
   };
 }
 
+function createAmoledProfile(
+  id: string,
+  name: string,
+  series: WatchSeries,
+  screenSize: 360 | 390 | 416 | 454,
+): WatchProfile {
+  return createRoundProfile(id, name, series, screenSize, 'AMOLED');
+}
+
+function createMipProfile(
+  id: string,
+  name: string,
+  series: WatchSeries,
+  screenSize: 218 | 260,
+): WatchProfile {
+  return createRoundProfile(id, name, series, screenSize, 'MIP');
+}
+
 /**
- * All 24 round AMOLED Garmin devices declared in manifest.xml, grouped by series.
+ * All 29 round Garmin devices declared in manifest.xml, grouped by series.
  */
 export const WATCH_PROFILES: WatchProfile[] = [
   // Venu (7)
@@ -54,13 +73,18 @@ export const WATCH_PROFILES: WatchProfile[] = [
   createAmoledProfile('vivoactive5', 'Garmin vívoactive 5', 'Vivoactive', 390),
   createAmoledProfile('vivoactive6', 'Garmin vívoactive 6', 'Vivoactive', 390),
 
-  // Forerunner (8)
+  // Forerunner (13)
   createAmoledProfile('fr165', 'Forerunner 165', 'Forerunner', 390),
   createAmoledProfile('fr165m', 'Forerunner 165 Music', 'Forerunner', 390),
+  createMipProfile('fr255', 'Forerunner 255', 'Forerunner', 260),
+  createMipProfile('fr255m', 'Forerunner 255 Music', 'Forerunner', 260),
+  createMipProfile('fr255s', 'Forerunner 255S', 'Forerunner', 218),
+  createMipProfile('fr255sm', 'Forerunner 255S Music', 'Forerunner', 218),
   createAmoledProfile('fr265', 'Forerunner 265', 'Forerunner', 416),
   createAmoledProfile('fr265s', 'Forerunner 265S', 'Forerunner', 360),
   createAmoledProfile('fr57042mm', 'Forerunner 570 (42mm)', 'Forerunner', 390),
   createAmoledProfile('fr57047mm', 'Forerunner 570 (47mm)', 'Forerunner', 454),
+  createMipProfile('fr955', 'Forerunner 955', 'Forerunner', 260),
   createAmoledProfile('fr965', 'Forerunner 965', 'Forerunner', 454),
   createAmoledProfile('fr970', 'Forerunner 970', 'Forerunner', 454),
 

@@ -17,7 +17,7 @@ Index and submission checklist for the Garmin Connect IQ Developer Dashboard.
 | **App Type** | `Data Field` | Matches `manifest.xml` (`type="datafield"`) |
 | **Category** | Outdoor / Navigation (Running, Cycling, Hiking) | Select primary category in Developer Dashboard |
 | **Version** | `1.0.0` | Matches `manifest.xml` (or `v1.0.0` release tag) |
-| **Supported Devices (24)** | Venu/Vivoactive (`venu2`, `venu2plus`, `venu2s`, `venu3`, `venu3s`, `venu441mm`, `venu445mm`, `vivoactive5`, `vivoactive6`), Forerunner (`fr165`, `fr165m`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr965`, `fr970`), Epix/Fenix (`epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix843mm`, `fenix847mm`, `fenix8pro47mm`) | Matches `manifest.xml` (`minApiLevel="3.2.0"`) |
+| **Supported Devices (29)** | Venu/Vivoactive (`venu2`, `venu2plus`, `venu2s`, `venu3`, `venu3s`, `venu441mm`, `venu445mm`, `vivoactive5`, `vivoactive6`), Forerunner (`fr165`, `fr165m`, `fr255`, `fr255m`, `fr255s`, `fr255sm`, `fr265`, `fr265s`, `fr57042mm`, `fr57047mm`, `fr955`, `fr965`, `fr970`), Epix/Fenix (`epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix843mm`, `fenix847mm`, `fenix8pro47mm`) | Matches `manifest.xml` (`minApiLevel="3.2.0"`) |
 | **Permissions** | `Positioning` | Matches `manifest.xml` |
 | **Languages** | English (`eng`), Traditional Chinese (`zht`) | Matches `manifest.xml` (`resources/` & `resources-zht/`) |
 | **Package File** | `bin/hekimkoo-release.iq` | Built via `make iq` or `v*` GitHub Release tag |
