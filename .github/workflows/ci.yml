@@ -108,6 +108,8 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     environment: key
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -155,10 +157,13 @@ jobs:
                   raise SystemExit(f"::error::Invalid GARMIN_RELEASE_APP_ID UUID format: {release_app_id}")
               manifest = set_app_attr(manifest, "id", release_app_id)
 
-              tag_ver = ref.replace("refs/tags/v", "", 1).strip()
+              tag_name = ref.replace("refs/tags/", "", 1).strip()
+              tag_ver = tag_name.removeprefix("v")
               if re.match(r"^\d+\.\d+\.\d+$", tag_ver):
                   manifest = set_app_attr(manifest, "version", tag_ver)
               channel = "release"
+              safe_tag = re.sub(r"[^A-Za-z0-9._-]", "-", tag_name)
+              pkg_label = f"release-{safe_tag}"
           else:
               manifest = set_app_attr(manifest, "version", f"1.0.{run_num}")
               with open("resources/strings/strings.xml", "r", encoding="utf-8") as sf:
@@ -167,13 +172,15 @@ jobs:
               with open("resources/strings/strings.xml", "w", encoding="utf-8") as sf:
                   sf.write(strings_xml)
               channel = "beta"
+              pkg_label = "beta"
 
           with open("manifest.xml", "w", encoding="utf-8") as f:
               f.write(manifest)
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"channel={channel}\n")
-          print(f"Configured channel={channel}")
+              out.write(f"pkg_label={pkg_label}\n")
+          print(f"Configured channel={channel}, pkg_label={pkg_label}")
           PY
 
       - name: Export signed .iq package
@@ -181,7 +188,7 @@ jobs:
         with:
           projectJungle: ./monkey.jungle
           developerKey: ./developer_key
-          outputPath: ./bin/hekimkoo-${{ steps.pkg.outputs.channel }}.iq
+          outputPath: ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.iq
           device: venu2plus
           typeCheck: "1"
           extraArgs: "-e -w -r"
@@ -191,16 +198,48 @@ jobs:
         with:
           projectJungle: ./monkey.jungle
           developerKey: ./developer_key
-          outputPath: ./bin/hekimkoo-${{ steps.pkg.outputs.channel }}.prg
+          outputPath: ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.prg
           device: venu2plus
           typeCheck: "1"
           extraArgs: "-w -r"
 
+      - name: Print package checksums
+        run: |
+          IQ_FILE="./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.iq"
+          PRG_FILE="./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.prg"
+          echo "=== Package Checksums ==="
+          md5sum "$IQ_FILE" "$PRG_FILE"
+          sha256sum "$IQ_FILE" "$PRG_FILE"
+
+          {
+            echo "### Package Checksums (\`hekimkoo-${{ steps.pkg.outputs.pkg_label }}\`)"
+            echo "| File | MD5 | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in "$IQ_FILE" "$PRG_FILE"; do
+              fname=$(basename "$f")
+              fmd5=$(md5sum "$f" | awk '{print $1}')
+              fsha=$(sha256sum "$f" | awk '{print $1}')
+              echo "| \`$fname\` | \`$fmd5\` | \`$fsha\` |"
+            done
+          } > ./bin/checksums.md
+          cat ./bin/checksums.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload private CI Artifact (.iq & .prg)
+        if: steps.pkg.outputs.channel != 'release'
         uses: actions/upload-artifact@v7
         with:
-          name: hekimkoo-${{ steps.pkg.outputs.channel }}-package
+          name: hekimkoo-${{ steps.pkg.outputs.pkg_label }}-package
           path: |
-            ./bin/hekimkoo-${{ steps.pkg.outputs.channel }}.iq
-            ./bin/hekimkoo-${{ steps.pkg.outputs.channel }}.prg
+            ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.iq
+            ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.prg
           retention-days: 30
+
+      - name: Create Draft GitHub Release
+        if: steps.pkg.outputs.channel == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          body_path: ./bin/checksums.md
+          files: |
+            ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.iq
+            ./bin/hekimkoo-${{ steps.pkg.outputs.pkg_label }}.prg
