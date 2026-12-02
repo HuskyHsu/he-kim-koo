@@ -39,7 +39,7 @@ KEY FEATURES
 • High-Contrast AMOLED Trail: Bright cyan path, dimmed completed segments, and firefly-green cursor
 • Turn & Drift Alerts: Timely turn arrows, optional vibration, and OFF COURSE warnings
 • Full-Route Overview: Auto-zooms to show the full route and start arrow when away from start
-• Free-Exploration Mode: Live heading and glowing wake even without a route loaded
+• Free-Exploration Mode: Live heading, outer compass ring with North (N) indicator, and glowing wake even without a route loaded
 
 QUICK SETUP
 1. Import .gpx on the web tool above and click "Copy Garmin Route Code".
@@ -51,7 +51,18 @@ PRIVACY: 100% offline. Zero user or location data is collected or transmitted.
 
 ---
 
-## 4. Changelog (v1.0.0)
+## 4. Changelog
+
+### v1.1.0
+
+```text
+v1.1.0 — Free-Exploration Compass & Web Preview Upgrade
+• Added outer compass ring with 12 o'clock heading tick and live North (N) indicator in Free-Exploration Mode (no route loaded).
+• Adjusted NO ROUTE / INVALID ROUTE status badge placement to avoid overlapping the outer compass ring.
+• Added Bayesian free-walker simulation and matching compass North indicator to the web preview tool.
+```
+
+### v1.0.0
 
 ```text
 v1.0.0 — Initial Release

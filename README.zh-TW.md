@@ -6,8 +6,6 @@
 
 **[English](README.md) | [繁體中文](README.zh-TW.md)**
 
-**[網頁版路線轉換與手錶模擬器 →](https://huskyhsu.github.io/he-kim-koo/)**
-
 專為 Garmin 圓形 AMOLED 錶款打造的 100% 離線 GPS 軌跡藝術導航 Data Field 與互動式路線助手網站。
 
 [![Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.2%2B-007CC3?style=flat-square&logo=garmin&logoColor=white)](https://developer.garmin.com/connect-iq/)
@@ -15,6 +13,13 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![MapLibre GL](https://img.shields.io/badge/MapLibre-GL-396CB2?style=flat-square)](https://maplibre.org/)
 [![Languages](https://img.shields.io/badge/Settings-eng%20%7C%20zht-10B981?style=flat-square)](resources-variants/zht/strings/strings.xml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+<br />
+
+<a href="https://apps.garmin.com/zh-TW/apps/4b91aa6d-420e-41f2-af4d-72208720e081"><img src="store-assets/btn-connectiq-zht.svg" height="54" alt="Garmin Connect IQ — 前往 Garmin 商店安裝" /></a>
+&nbsp;&nbsp;
+<a href="https://huskyhsu.github.io/he-kim-koo/"><img src="store-assets/btn-web-zht.svg" height="54" alt="Web Companion — 網頁路線轉換與模擬器" /></a>
 
 <br />
 
@@ -96,7 +101,7 @@
 
 ### 步驟 1：安裝資料欄位
 
-透過 **Garmin Connect IQ Store** 將 **Hé-Kim-Koo** 安裝至手錶（若要自行編譯或 USB 側載，請見下方 [開發者建置](#開發者建置)）。
+透過 **[Garmin Connect IQ Store](https://apps.garmin.com/zh-TW/apps/4b91aa6d-420e-41f2-af4d-72208720e081)** 將 **Hé-Kim-Koo** 安裝至手錶（若要自行編譯或 USB 側載，請見下方 [開發者建置](#開發者建置)）。
 
 ### 步驟 2：產生路線字串
 

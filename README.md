@@ -6,8 +6,6 @@
 
 **[English](README.md) | [繁體中文](README.zh-TW.md)**
 
-**[Web Route Converter & Watch Simulator →](https://huskyhsu.github.io/he-kim-koo/)**
-
 100% offline Garmin GPS breadcrumb art navigation Data Field and interactive web route workstation for round AMOLED watches.
 
 [![Connect IQ](https://img.shields.io/badge/Connect%20IQ-3.2%2B-007CC3?style=flat-square&logo=garmin&logoColor=white)](https://developer.garmin.com/connect-iq/)
@@ -15,6 +13,13 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![MapLibre GL](https://img.shields.io/badge/MapLibre-GL-396CB2?style=flat-square)](https://maplibre.org/)
 [![Languages](https://img.shields.io/badge/Settings-eng%20%7C%20zht-10B981?style=flat-square)](resources-variants/zht/strings/strings.xml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+<br />
+
+<a href="https://apps.garmin.com/apps/4b91aa6d-420e-41f2-af4d-72208720e081"><img src="store-assets/btn-connectiq-en.svg" height="54" alt="Garmin Connect IQ — Install on Watch" /></a>
+&nbsp;&nbsp;
+<a href="https://huskyhsu.github.io/he-kim-koo/"><img src="store-assets/btn-web-en.svg" height="54" alt="Web Companion — Route Converter & Simulator" /></a>
 
 <br />
 
@@ -95,7 +100,8 @@
 
 ### Step 1: Install the Data Field
 
-Install **Hé-Kim-Koo** onto your watch from the **Garmin Connect IQ Store** (or see [Build from Source](#build-from-source) below to build and sideload manually).
+Install **Hé-Kim-Koo (Route Field)** onto your watch from the **Garmin Connect IQ Store** (or see [Build from Source](#build-from-source) below to build and sideload manually).
+Install **Hé-Kim-Koo** onto your watch from the **[Garmin Connect IQ Store](https://apps.garmin.com/apps/4b91aa6d-420e-41f2-af4d-72208720e081)** (or see [Build from Source](#build-from-source) below to build and sideload manually).
 
 ### Step 2: Generate a Route String
 
@@ -110,9 +116,11 @@ Open the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**:
 
 ### Step 3: Add the Data Field & Paste Settings
 
-1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo**.
-2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo** ➔ **Settings**.
-3. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
+1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo (Route Field)**.
+2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo (Route Field)** ➔ **Settings**.
+3. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo**.
+4. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo** ➔ **Settings**.
+5. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
 
 ### How It Works & App Settings
 
