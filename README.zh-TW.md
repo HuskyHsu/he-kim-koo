@@ -29,7 +29,10 @@
 
 ## 專案簡介
 
-**Hé-Kim-Koo（火金姑）** 取自台語的「螢火蟲」之意。專為**不支援原生 GPX 匯入的 Garmin AMOLED 錶款**（如 **Venu**、**Vivoactive** 系列，亦相容 Forerunner、Epix 與 Fenix 圓形 AMOLED 錶款）打造，這款 **100% 離線**的 Connect IQ 自訂資料欄位（Data Field）能在錶面呈現高對比的**螢光麵包屑導航軌跡**，適合市區趣味 GPS 繪圖（GPX 畫圖）、日常慢跑、單車與健行。
+> *「日頭暗，揣無路，趕緊來，火金姑，做好心，來照路。」*
+> <sub>—— 臺灣經典童謠〈西北雨〉（*Ji̍t-thâu àm, tshuē-bô-lōo, kuánn-kín lâi, hé-kim-koo, tsuè-hó-sim, lâi tsiò-lōo.*）</sub>
+
+**Hé-Kim-Koo（火金姑）** 取自台語的「螢火蟲」之意，靈感正是來自這首傳唱已久的臺灣童謠——就像暮色中提燈引路的火金姑，在城市慢跑、騎乘或漫步時照亮前方的軌跡。專為**不支援原生 GPX 匯入的 Garmin AMOLED 錶款**（如 **Venu**、**Vivoactive** 系列，亦相容 Forerunner、Epix 與 Fenix 圓形 AMOLED 錶款）打造，這款 **100% 離線**的 Connect IQ 自訂資料欄位（Data Field）能在錶面呈現高對比的**螢光麵包屑導航軌跡**，適合市區趣味 GPS 繪圖（GPX 畫圖）、日常慢跑、單車與健行。
 
 > [!IMPORTANT]
 > **使用前必看：必須搭配網頁轉換工具**

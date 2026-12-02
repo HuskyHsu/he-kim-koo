@@ -29,7 +29,10 @@
 
 ## Overview
 
-**Hé-Kim-Koo** (火金姑 / _hé-kim-ko͘_) is the Taiwanese Hokkien word for **firefly**. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
+> *"Ji̍t-thâu àm, tshuē-bô-lōo, kuánn-kín lâi, hé-kim-koo, tsuè-hó-sim, lâi tsiò-lōo."*
+> <sub>"As dusk falls and the path fades from sight—hurry here, little firefly, and kindly light the way." — Traditional Taiwanese nursery rhyme *Sai-pak-hōo* (〈西北雨〉 / *Northwest Rain*)</sub>
+
+**Hé-Kim-Koo** (火金姑 / _hé-kim-ko͘_) is the Taiwanese Hokkien word for **firefly**—inspired by the folk rhyme above, where a firefly arrives at dusk to illuminate the path ahead. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
 
 > [!IMPORTANT]
 > **Web Companion Required:** The watch Data Field cannot read `.gpx` files directly. Before using it on your watch, convert your GPX route into a compact **Route String** (Google Encoded Polyline) using the free **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**, then paste it into Garmin Connect App Settings.
