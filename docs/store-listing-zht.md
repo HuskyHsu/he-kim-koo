@@ -43,8 +43,11 @@ https://huskyhsu.github.io/he-kim-koo/
 
 快速設定
 1. 於上方網頁匯入 .gpx 並點擊「Copy Garmin Route Code」複製路線字串。
-2. 手錶活動新增單欄位全螢幕，選擇自訂欄位 Hé-Kim-Koo。
-3. 在 Garmin Connect App 欄位設定的「[路線] 路線字串 (Polyline)」貼上字串並儲存。
+2. 在手錶進入任一活動（跑步／步行／單車）→ 設定 → 資料畫面。
+3. 選擇「新增」→「自訂資料」（或點選現有資料畫面）。
+4. 進入「版面配置 (Layout)」，選擇「1 欄位」全螢幕顯示。
+5. 進入「資料欄位」→ Connect IQ 欄位 → 選擇 Hé-Kim-Koo。
+6. 開啟手機 Garmin Connect App → 手錶 → 活動、應用程式與更多 → 資料欄位 → Hé-Kim-Koo → 設定，將字串貼入「[路線] 路線字串 (Polyline)」並儲存。
 
 隱私權：全程 100% 離線運作，絕不蒐集或傳輸任何位置與個人資料。
 ```

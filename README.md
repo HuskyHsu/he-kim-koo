@@ -114,13 +114,14 @@ Open the **[Web Route Companion](https://huskyhsu.github.io/he-kim-koo/)**:
 > [!TIP]
 > Don't have a `.gpx` file yet and want to draw your own route or GPS art? You can design and export a `.gpx` file on [gpx.studio](https://gpx.studio/app), then upload it to the Web Route Companion.
 
-### Step 3: Add the Data Field & Paste Settings
+### Step 3: Add the 1-Field Data Screen & Paste Settings
 
-1. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo (Route Field)**.
-2. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo (Route Field)** ➔ **Settings**.
-3. **On your watch:** Open an activity (e.g. Run, Walk, Bike) ➔ **Settings** ➔ **Data Screens** ➔ **1-Field (full-screen)** ➔ **Custom Data Fields** ➔ **Hé-Kim-Koo**.
-4. **In the Garmin Connect mobile app:** Select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo** ➔ **Settings**.
-5. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
+1. On your watch, open an activity (e.g. Run, Walk, Bike) ➔ **Settings** (or **Activity Settings**) ➔ **Data Screens**.
+2. Select **Add New** ➔ **Custom Data** (or pick an existing Data Screen to edit).
+3. Open **Layout** and select **1 Field** (full-screen layout so the round compass and map fill the entire watch face).
+4. Open **Data Fields**, tap the single field, choose **Connect IQ Fields** (or **Custom Data Fields**), and select **Hé-Kim-Koo**.
+5. In the **Garmin Connect** mobile app, select your watch ➔ **Activities, Apps & More** ➔ **Data Fields** ➔ **Hé-Kim-Koo** ➔ **Settings**.
+6. Paste your copied code into **Route String**, adjust any preferences below, and tap **Save**.
 
 ### How It Works & App Settings
 
