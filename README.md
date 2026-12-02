@@ -29,9 +29,10 @@
 
 ## Overview
 
-> *"Ji̍t-thâu àm, tshuē-bô-lōo, kuánn-kín lâi, hé-kim-koo, tsuè-hó-sim, lâi tsiò-lōo."*<br />
+> _「日頭暗，揣無路，趕緊來，火金姑，做好心，來照路。」_<br />
+> _"Ji̍t-thâu àm, tshuē-bô-lōo, kuánn-kín lâi, hé-kim-koo, tsuè-hó-sim, lâi tsiò-lōo."_<br />
 > <sub>"As dusk falls and the path fades from sight—hurry here, little firefly, and kindly light the way."</sub><br />
-> <sub>— Traditional Taiwanese nursery rhyme *Sai-pak-hōo* (〈西北雨〉 / *Northwest Rain*), calling on fireflies to guide travelers home in the dark.</sub>
+> <sub>— Traditional Taiwanese nursery rhyme _Sai-pak-hōo_ (〈西北雨〉 / _Northwest Rain_), calling on fireflies to guide travelers home in the dark.</sub>
 
 **Hé-Kim-Koo** (火金姑 / _hé-kim-ko͘_) is the Taiwanese Hokkien word for **firefly**—inspired by the folk rhyme above, where a firefly arrives at dusk to illuminate the path ahead. Built specifically for **Garmin AMOLED watches without native GPX import** (such as the **Venu** and **Vivoactive** series, alongside Forerunner, Epix, and Fenix), this custom Connect IQ Data Field brings a **100% offline, bioluminescent breadcrumb navigation** experience to outdoor activities (Run, Bike, Hike) for recreational urban GPS art and casual routes.
 
